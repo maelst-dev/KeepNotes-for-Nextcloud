@@ -1,0 +1,1 @@
+- Se corrigió el color del icono de eliminar en el tema claro para que sea claramente visible en la barra superior.

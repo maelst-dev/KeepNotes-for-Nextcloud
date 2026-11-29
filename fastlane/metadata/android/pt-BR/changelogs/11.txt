@@ -1,0 +1,1 @@
+- Corrigida a cor do ícone de exclusão no tema claro para que fique bem visível na barra superior.

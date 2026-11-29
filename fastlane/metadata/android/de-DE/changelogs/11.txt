@@ -1,0 +1,1 @@
+- Farbe des Löschsymbols im hellen Design korrigiert, damit es in der oberen Leiste gut sichtbar ist.

@@ -1,0 +1,1 @@
+- Correction de la couleur de l'icône de suppression dans le thème clair pour qu'elle soit bien visible dans la barre supérieure.
