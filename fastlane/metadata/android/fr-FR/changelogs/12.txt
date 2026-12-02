@@ -1,0 +1,2 @@
+- L'enregistrement et la suppression de notes dans l'éditeur ramènent désormais immédiatement à la liste pendant que la synchronisation avec le serveur s'effectue en arrière-plan.
+- Correction de la signature numérique de l'APK de publication afin que les versions officielles s'installent correctement.

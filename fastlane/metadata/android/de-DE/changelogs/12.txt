@@ -1,0 +1,2 @@
+- Das Speichern und Löschen von Notizen im Editor kehrt nun sofort zur Notizenliste zurück, während die Synchronisierung mit dem Server im Hintergrund erfolgt.
+- Die digitale Signatur der Release-APK wurde korrigiert, damit offizielle Builds fehlerfrei installiert werden können.

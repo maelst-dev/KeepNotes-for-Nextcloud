@@ -1,0 +1,2 @@
+- Guardar y eliminar notas en el editor ahora regresa de inmediato a la lista de notas mientras la sincronización con el servidor se realiza en segundo plano.
+- Se corrigió la firma digital del APK de lanzamiento para que las versiones oficiales se instalen correctamente.

@@ -1,0 +1,2 @@
+- Salvar e excluir notas no editor agora retorna imediatamente à lista de notas enquanto a sincronização com o servidor ocorre em segundo plano.
+- Corrigida a assinatura digital do APK de lançamento para que as versões oficiais sejam instaladas corretamente.

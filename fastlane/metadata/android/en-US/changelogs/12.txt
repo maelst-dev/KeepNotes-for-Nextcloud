@@ -1,0 +1,2 @@
+- Saving and deleting notes in the editor now returns to the notes list immediately while syncing with the server in the background.
+- Fixed release APK digital signing so official builds install properly.
