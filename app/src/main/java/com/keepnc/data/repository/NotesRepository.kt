@@ -10,15 +10,20 @@ import com.keepnc.data.remote.dto.NoteDto
 import com.keepnc.data.remote.dto.NoteUpdateRequest
 import com.keepnc.data.auth.TokenStorage
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import retrofit2.HttpException
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -47,6 +52,14 @@ class NotesRepository @Inject constructor(
 
     private val _isSyncing = MutableStateFlow(false)
     val isSyncing: StateFlow<Boolean> = _isSyncing.asStateFlow()
+
+    private val defaultBackgroundScope by lazy {
+        CoroutineScope(SupervisorJob() + ioDispatcher)
+    }
+    var backgroundScope: CoroutineScope? = null
+
+    private val backgroundSyncActive = AtomicBoolean(false)
+    private val resyncRequested = AtomicBoolean(false)
 
     // -----------------------------------------------------------------------
     // Read operations — return Flows that Room updates automatically
@@ -291,6 +304,34 @@ class NotesRepository @Inject constructor(
                 }
             } finally {
                 _isSyncing.value = false
+            }
+        }
+    }
+
+    /**
+     * Triggers [syncWithServer] asynchronously in a repository-owned background scope
+     * so the sync survives UI navigation (e.g. closing the editor immediately after saving).
+     *
+     * Multiple calls while a sync is already in progress are coalesced into a single
+     * follow-up sync once the current cycle finishes.
+     */
+    fun triggerBackgroundSync(): Job? {
+        if (!backgroundSyncActive.compareAndSet(false, true)) {
+            resyncRequested.set(true)
+            return null
+        }
+        val scope = backgroundScope ?: defaultBackgroundScope
+        return scope.launch(ioDispatcher) {
+            try {
+                do {
+                    resyncRequested.set(false)
+                    syncWithServer()
+                } while (resyncRequested.get())
+            } finally {
+                backgroundSyncActive.set(false)
+                if (resyncRequested.compareAndSet(true, false)) {
+                    triggerBackgroundSync()
+                }
             }
         }
     }

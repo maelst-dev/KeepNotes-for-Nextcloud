@@ -132,7 +132,7 @@ class EditorViewModel @Inject constructor(
 
                     if (shouldStripTitle) {
                         repository.updateNote(note.id, note.title, finalContent, note.category, note.favorite)
-                        repository.syncWithServer()
+                        repository.triggerBackgroundSync()
                     }
 
                     _uiState.value = EditorUiState.Editing
@@ -210,7 +210,7 @@ class EditorViewModel @Inject constructor(
                 draftStorage.clearDraft(null)
                 _savedSnapshotVersion.value += 1
 
-                repository.syncWithServer()
+                repository.triggerBackgroundSync()
             } catch (e: Exception) {
                 // Room write succeeded; ignore transient network sync errors during auto-save
             }
@@ -255,8 +255,8 @@ class EditorViewModel @Inject constructor(
     }
 
     /**
-     * Saves the note (create or update), immediately launches server sync,
-     * and transitions to [EditorUiState.Saved].
+     * Saves the note locally (create or update), dispatches background server sync
+     * without blocking navigation, and immediately transitions to [EditorUiState.Saved].
      */
     fun saveNote(
         titleText: String,
@@ -283,8 +283,8 @@ class EditorViewModel @Inject constructor(
                 }
                 draftStorage.clearDraft(currentId)
                 draftStorage.clearDraft(null)
-                // Immediately sync with the server after saving
-                repository.syncWithServer()
+                // Dispatch sync in repository background scope so editor exits immediately
+                repository.triggerBackgroundSync()
                 _uiState.value = EditorUiState.Saved
             } catch (e: Exception) {
                 draftStorage.clearDraft(noteId)
@@ -295,8 +295,8 @@ class EditorViewModel @Inject constructor(
     }
 
     /**
-     * Deletes the note (if already saved), launches server sync,
-     * and transitions to [EditorUiState.Saved] to close the screen.
+     * Marks the note for deletion (or removes an unsynced note locally), dispatches
+     * background server sync, and transitions immediately to [EditorUiState.Saved].
      */
     fun deleteNote() {
         val currentId = noteId
@@ -313,7 +313,7 @@ class EditorViewModel @Inject constructor(
             _uiState.value = EditorUiState.Saving
             try {
                 repository.deleteNote(currentId)
-                repository.syncWithServer()
+                repository.triggerBackgroundSync()
                 _uiState.value = EditorUiState.Saved
             } catch (e: Exception) {
                 _uiState.value = EditorUiState.Saved

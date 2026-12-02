@@ -8,10 +8,13 @@ import com.keepnc.data.remote.NotesApi
 import com.keepnc.data.remote.dto.NoteCreateRequest
 import com.keepnc.data.remote.dto.NoteDto
 import com.keepnc.data.remote.dto.NoteUpdateRequest
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -93,6 +96,27 @@ class NotesRepositoryTest {
         assertEquals(0, fakeDao.notes.size)
     }
 
+    @Test
+    fun `triggerBackgroundSync coalesces concurrent sync triggers`() = runTest(testDispatcher) {
+        val firstSyncGate = CompletableDeferred<Unit>()
+        fakeApi.firstGetNotesGate = firstSyncGate
+
+        repository.triggerBackgroundSync()
+        runCurrent()
+
+        // Multiple triggers while first sync is still in progress should coalesce into one follow-up sync
+        repository.triggerBackgroundSync()
+        repository.triggerBackgroundSync()
+        repository.triggerBackgroundSync()
+
+        assertEquals(1, fakeApi.getNotesCalls)
+
+        firstSyncGate.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(2, fakeApi.getNotesCalls)
+    }
+
     private class FakeNoteDao : NoteDao {
         val notes = mutableMapOf<Long, NoteEntity>()
 
@@ -131,8 +155,17 @@ class NotesRepositoryTest {
 
     private class FakeNotesApi : NotesApi {
         val remoteNotes = mutableListOf<NoteDto>()
+        var getNotesCalls = 0
+        var firstGetNotesGate: CompletableDeferred<Unit>? = null
 
-        override suspend fun getNotes(): List<NoteDto> = remoteNotes
+        override suspend fun getNotes(): List<NoteDto> {
+            getNotesCalls++
+            val gate = firstGetNotesGate
+            if (gate != null && getNotesCalls == 1) {
+                gate.await()
+            }
+            return remoteNotes
+        }
         override suspend fun getNote(id: Long): NoteDto = remoteNotes.first { it.id == id }
         override suspend fun createNote(note: NoteCreateRequest): NoteDto = NoteDto(id = 999L, title = note.title, content = note.content)
         override suspend fun updateNote(id: Long, note: NoteUpdateRequest): NoteDto = NoteDto(id = id, title = note.title, content = note.content)

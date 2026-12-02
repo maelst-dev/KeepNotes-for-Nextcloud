@@ -11,6 +11,7 @@ import com.keepnc.data.remote.dto.NoteCreateRequest
 import com.keepnc.data.remote.dto.NoteDto
 import com.keepnc.data.remote.dto.NoteUpdateRequest
 import com.keepnc.data.repository.NotesRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -382,6 +384,76 @@ class EditorViewModelTest {
         assertEquals(EditorUiState.Saved, viewModel.uiState.value)
     }
 
+    @Test
+    fun `saveNote transitions to Saved immediately without waiting for network sync`() = runTest(testDispatcher) {
+        val note = NoteEntity(
+            id = 5L,
+            serverId = 105L,
+            title = "Title",
+            content = "Content",
+            syncStatus = SyncStatus.SYNCED
+        )
+        fakeDao.notes[5L] = note
+
+        viewModel.loadNote(5L)
+        advanceUntilIdle()
+
+        val gate = CompletableDeferred<Unit>()
+        fakeApi.syncGate = gate
+
+        viewModel.saveNote(
+            titleText = "Updated Title",
+            contentText = "Updated Content",
+            categoryText = "Work",
+            favorite = true
+        )
+        runCurrent()
+
+        // Editor must finish and emit Saved immediately before network sync completes
+        assertEquals(EditorUiState.Saved, viewModel.uiState.value)
+        assertFalse(gate.isCompleted)
+        val localNote = fakeDao.notes[5L]!!
+        assertEquals("Updated Title", localNote.title)
+        assertEquals(SyncStatus.DIRTY, localNote.syncStatus)
+
+        // Complete network sync and verify background sync finishes cleanly
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(SyncStatus.SYNCED, fakeDao.notes[5L]?.syncStatus)
+    }
+
+    @Test
+    fun `deleteNote transitions to Saved immediately without waiting for network sync`() = runTest(testDispatcher) {
+        val note = NoteEntity(
+            id = 6L,
+            serverId = 106L,
+            title = "Title",
+            content = "Content",
+            syncStatus = SyncStatus.SYNCED
+        )
+        fakeDao.notes[6L] = note
+
+        viewModel.loadNote(6L)
+        advanceUntilIdle()
+
+        val gate = CompletableDeferred<Unit>()
+        fakeApi.syncGate = gate
+
+        viewModel.deleteNote()
+        runCurrent()
+
+        // Editor must finish immediately while remote DELETE is still pending
+        assertEquals(EditorUiState.Saved, viewModel.uiState.value)
+        assertFalse(gate.isCompleted)
+        assertEquals(SyncStatus.PENDING_DELETE, fakeDao.notes[6L]?.syncStatus)
+
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        assertFalse(fakeDao.notes.containsKey(6L))
+    }
+
     private class FakeDraftStorage : DraftStorage(null) {
         val drafts = mutableMapOf<String, NoteDraft>()
 
@@ -439,10 +511,23 @@ class EditorViewModelTest {
     }
 
     private class FakeNotesApi : NotesApi {
-        override suspend fun getNotes(): List<NoteDto> = emptyList()
+        var syncGate: CompletableDeferred<Unit>? = null
+
+        override suspend fun getNotes(): List<NoteDto> {
+            syncGate?.await()
+            return emptyList()
+        }
         override suspend fun getNote(id: Long): NoteDto = NoteDto(id = id)
-        override suspend fun createNote(note: NoteCreateRequest): NoteDto = NoteDto(id = 999L)
-        override suspend fun updateNote(id: Long, note: NoteUpdateRequest): NoteDto = NoteDto(id = id)
-        override suspend fun deleteNote(id: Long) {}
+        override suspend fun createNote(note: NoteCreateRequest): NoteDto {
+            syncGate?.await()
+            return NoteDto(id = 999L)
+        }
+        override suspend fun updateNote(id: Long, note: NoteUpdateRequest): NoteDto {
+            syncGate?.await()
+            return NoteDto(id = id)
+        }
+        override suspend fun deleteNote(id: Long) {
+            syncGate?.await()
+        }
     }
 }

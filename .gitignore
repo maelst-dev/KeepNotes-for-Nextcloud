@@ -46,6 +46,7 @@ captures/
 # Keystore files
 *.jks
 *.keystore
+keystore.properties
 
 # External native build folder
 .externalNativeBuild/
@@ -57,6 +58,8 @@ Thumbs.db
 
 # Local AI agent documentation & workspace configs
 AGENTS.md
+docs/
+.obsidian/
 .agents/
 .gemini/
 mcp_config.json
