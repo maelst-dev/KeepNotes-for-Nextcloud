@@ -30,6 +30,9 @@ class NotesViewModel @Inject constructor(
     private val _filter = MutableStateFlow<NotesFilter>(NotesFilter.All)
     val currentFilter: StateFlow<NotesFilter> = _filter.asStateFlow()
 
+    private var baseFilter: NotesFilter = NotesFilter.All
+    private var initializedFromArgs = false
+
     private val _selectedNoteIds = MutableStateFlow<Set<Long>>(emptySet())
     val selectedNoteIds: StateFlow<Set<Long>> = _selectedNoteIds.asStateFlow()
 
@@ -62,9 +65,37 @@ class NotesViewModel @Inject constructor(
         )
 
     fun setFilter(filter: NotesFilter) {
+        if (filter !is NotesFilter.Search) {
+            baseFilter = filter
+            initializedFromArgs = true
+        }
         if (_filter.value != filter) {
             _filter.value = filter
             _selectedNoteIds.value = emptySet()
+        }
+    }
+
+    /**
+     * Applies the navigation argument filter only once when the ViewModel is first created,
+     * preserving drawer-selected filters (Category / Favorites) across view recreation.
+     */
+    fun applyInitialFilterIfNeeded(filter: NotesFilter) {
+        if (!initializedFromArgs) {
+            setFilter(filter)
+        }
+    }
+
+    /**
+     * Updates search filtering while preserving the active [baseFilter] when the search
+     * query is empty or cleared.
+     */
+    fun setSearchQuery(query: String) {
+        if (query.isBlank()) {
+            if (_filter.value is NotesFilter.Search) {
+                setFilter(baseFilter)
+            }
+        } else {
+            setFilter(NotesFilter.Search(query))
         }
     }
 

@@ -95,6 +95,40 @@ class NotesViewModelTest {
         assertFalse(fakeDao.notes.containsKey(3L))
     }
 
+    @Test
+    fun `applyInitialFilterIfNeeded preserves drawer category filter after view recreation`() = runTest {
+        viewModel.applyInitialFilterIfNeeded(NotesFilter.All)
+        assertEquals(NotesFilter.All, viewModel.currentFilter.value)
+
+        viewModel.setFilter(NotesFilter.ByCategory("Work"))
+        assertEquals(NotesFilter.ByCategory("Work"), viewModel.currentFilter.value)
+
+        // Simulate returning from EditorFragment where onViewCreated re-reads default "all" arg
+        viewModel.applyInitialFilterIfNeeded(NotesFilter.All)
+        assertEquals(NotesFilter.ByCategory("Work"), viewModel.currentFilter.value)
+    }
+
+    @Test
+    fun `setSearchQuery preserves active category or favorites filter when empty and restores base filter on clear`() = runTest {
+        viewModel.setFilter(NotesFilter.ByCategory("Work"))
+
+        // Empty query when not searching must not clobber active category
+        viewModel.setSearchQuery("")
+        assertEquals(NotesFilter.ByCategory("Work"), viewModel.currentFilter.value)
+
+        // Searching switches to Search, then clearing restores ByCategory("Work")
+        viewModel.setSearchQuery("milk")
+        assertEquals(NotesFilter.Search("milk"), viewModel.currentFilter.value)
+
+        viewModel.setSearchQuery("")
+        assertEquals(NotesFilter.ByCategory("Work"), viewModel.currentFilter.value)
+
+        // Same for Favorites
+        viewModel.setFilter(NotesFilter.Favorites)
+        viewModel.setSearchQuery("")
+        assertEquals(NotesFilter.Favorites, viewModel.currentFilter.value)
+    }
+
     private class FakeNoteDao : NoteDao {
         val notes = mutableMapOf<Long, NoteEntity>()
 

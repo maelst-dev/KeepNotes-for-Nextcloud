@@ -27,6 +27,7 @@ import com.keepnc.data.settings.SettingsStorage
 import com.keepnc.databinding.FragmentNotesBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
@@ -56,8 +57,8 @@ class NotesFragment : Fragment() {
 
     private lateinit var adapter: NoteCardAdapter
 
-    // Tracks search input; we debounce it to avoid querying Room on every keystroke
-    private val searchQuery = MutableStateFlow("")
+    // Tracks search input; SharedFlow avoids replaying an empty query on lifecycle restart
+    private val searchQuery = MutableSharedFlow<String>(extraBufferCapacity = 1)
     private var wasInSelectionMode = false
     private lateinit var selectionBackCallback: OnBackPressedCallback
 
@@ -158,7 +159,7 @@ class NotesFragment : Fragment() {
             "category" -> NotesFilter.ByCategory(value ?: "")
             else -> NotesFilter.All
         }
-        viewModel.setFilter(filter)
+        viewModel.applyInitialFilterIfNeeded(filter)
     }
 
     private fun observeUiState() {
@@ -230,11 +231,7 @@ class NotesFragment : Fragment() {
                 searchQuery
                     .debounce(300)
                     .collectLatest { query ->
-                        if (query.isBlank()) {
-                            viewModel.setFilter(NotesFilter.All)
-                        } else {
-                            viewModel.setFilter(NotesFilter.Search(query))
-                        }
+                        viewModel.setSearchQuery(query)
                     }
             }
         }
@@ -250,12 +247,12 @@ class NotesFragment : Fragment() {
                 searchView?.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
                     override fun onQueryTextSubmit(query: String?) = false
                     override fun onQueryTextChange(newText: String?): Boolean {
-                        searchQuery.value = newText ?: ""
+                        searchQuery.tryEmit(newText ?: "")
                         return true
                     }
                 })
                 searchView?.setOnCloseListener {
-                    searchQuery.value = ""
+                    searchQuery.tryEmit("")
                     false
                 }
             }
