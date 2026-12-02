@@ -43,6 +43,7 @@
     <string name="checklist_checked_header">Checked items (%1$d)</string>
     <string name="editor_converted_to_text">Converted to plain text</string>
     <string name="editor_checked_deleted">Checked items deleted</string>
+    <string name="checklist_item_deleted">Item deleted</string>
 
     <!-- Category Picker -->
     <string name="category_picker_title">Note category</string>

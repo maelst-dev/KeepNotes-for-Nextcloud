@@ -84,6 +84,7 @@ class EditorFragment : Fragment() {
     }
 
     private var fieldsPopulated = false
+    private var isExitingEditor = false
     private var editorMode = EditorMode.TEXT_EDIT
     private var startAsList = false
     private var restoredModeName: String? = null
@@ -370,7 +371,23 @@ class EditorFragment : Fragment() {
     private fun setupChecklistRecyclerView() {
         checklistAdapter = ChecklistAdapter(
             onContentChanged = { onChecklistContentMutated() },
-            onStartDrag = { holder -> checklistTouchHelper.startDrag(holder) }
+            onStartDrag = { holder -> checklistTouchHelper.startDrag(holder) },
+            onItemRemoved = { previousItems, removedItem ->
+                if (removedItem.text.isNotBlank()) {
+                    Snackbar.make(binding.root, R.string.checklist_item_deleted, Snackbar.LENGTH_LONG)
+                        .setAction(R.string.action_undo) {
+                            checklistAdapter.setItems(
+                                newItems = previousItems,
+                                moveCheckedToBottom = settingsStorage.isMoveCheckedToBottom(),
+                                fontSize = settingsStorage.getEditorFontSize(),
+                                focusItemId = removedItem.id,
+                                focusCursorPos = removedItem.text.length
+                            )
+                            onChecklistContentMutated()
+                        }
+                        .show()
+                }
+            }
         )
         checklistTouchHelper = ItemTouchHelper(ChecklistItemTouchCallback(checklistAdapter))
         binding.rvChecklist.layoutManager = LinearLayoutManager(requireContext())
@@ -473,11 +490,13 @@ class EditorFragment : Fragment() {
                 .setTitle(R.string.delete_note_title)
                 .setMessage(R.string.delete_note_message)
                 .setPositiveButton(R.string.action_delete) { _, _ ->
+                    isExitingEditor = true
                     viewModel.deleteNote()
                 }
                 .setNegativeButton(R.string.cancel, null)
                 .show()
         } else {
+            isExitingEditor = true
             viewModel.deleteNote()
         }
     }
@@ -903,6 +922,7 @@ class EditorFragment : Fragment() {
                             requireActivity().invalidateOptionsMenu()
                         }
                         is EditorUiState.Saving -> {
+                            isExitingEditor = true
                             binding.progressBar.visibility = View.VISIBLE
                             binding.etTitle.isEnabled = false
                             binding.etContent.isEnabled = false
@@ -911,7 +931,10 @@ class EditorFragment : Fragment() {
                             binding.fabMore.isEnabled = false
                             checklistAdapter.setEditingEnabled(false)
                         }
-                        is EditorUiState.Saved  -> findNavController().popBackStack()
+                        is EditorUiState.Saved  -> {
+                            isExitingEditor = true
+                            findNavController().popBackStack()
+                        }
                         is EditorUiState.Error  -> {
                             binding.progressBar.visibility = View.GONE
                             val text = if (state.messageRes != null) {
@@ -1008,6 +1031,7 @@ class EditorFragment : Fragment() {
                     .setTitle(R.string.save_changes_title)
                     .setMessage(R.string.save_changes_message)
                     .setPositiveButton(R.string.action_save) { _, _ ->
+                        isExitingEditor = true
                         viewModel.saveNote(
                             titleText = currentTitle,
                             contentText = currentContent,
@@ -1016,6 +1040,7 @@ class EditorFragment : Fragment() {
                         )
                     }
                     .setNegativeButton(R.string.action_discard) { _, _ ->
+                        isExitingEditor = true
                         viewModel.discardDraft()
                         findNavController().popBackStack()
                     }
@@ -1023,6 +1048,7 @@ class EditorFragment : Fragment() {
                     .show()
             } else {
                 // Auto-save changes without confirmation
+                isExitingEditor = true
                 viewModel.saveNote(
                     titleText = currentTitle,
                     contentText = currentContent,
@@ -1031,6 +1057,7 @@ class EditorFragment : Fragment() {
                 )
             }
         } else {
+            isExitingEditor = true
             findNavController().popBackStack()
         }
     }
@@ -1058,7 +1085,7 @@ class EditorFragment : Fragment() {
     override fun onPause() {
         super.onPause()
         checklistAutoSaveJob?.cancel()
-        if (!fieldsPopulated) return
+        if (isExitingEditor || !fieldsPopulated) return
         val currentTitle = binding.etTitle.text?.toString() ?: ""
         val currentContent = getCurrentContent()
         val currentCategory = viewModel.category.value

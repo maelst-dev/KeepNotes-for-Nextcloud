@@ -290,6 +290,12 @@ class EditorViewModel @Inject constructor(
                         repository.updateNote(currentId, titleText, contentText, categoryText, favorite)
                         currentId
                     }
+                    initialTitle = titleText
+                    initialContent = contentText
+                    initialCategory = categoryText
+                    initialFavorite = favorite
+                    hasRestoredDraft.value = false
+
                     draftStorage.clearDraft(currentId)
                     draftStorage.clearDraft(savedId)
                     draftStorage.clearDraft(null)

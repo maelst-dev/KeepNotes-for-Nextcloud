@@ -28,7 +28,8 @@ import com.keepnc.databinding.ItemChecklistRowBinding
  */
 class ChecklistAdapter(
     private val onContentChanged: () -> Unit,
-    private val onStartDrag: (RecyclerView.ViewHolder) -> Unit
+    private val onStartDrag: (RecyclerView.ViewHolder) -> Unit,
+    private val onItemRemoved: (previousItems: List<ChecklistItem>, removedItem: ChecklistItem) -> Unit = { _, _ -> }
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private var items: MutableList<ChecklistItem> = mutableListOf()
@@ -447,6 +448,9 @@ class ChecklistAdapter(
         val idx = items.indexOfFirst { it.id == itemId }
         if (idx == -1) return
 
+        val previousItems = getItems()
+        val removedItem = items[idx]
+
         if (items.size <= 1) {
             items[0] = items[0].copy(text = "", isChecked = false, indent = 0)
             pendingFocusItemId = items[0].id
@@ -461,6 +465,7 @@ class ChecklistAdapter(
         rebuildRows()
         notifyDataSetChanged()
         onContentChanged()
+        onItemRemoved(previousItems, removedItem)
     }
 
     // -----------------------------------------------------------------------

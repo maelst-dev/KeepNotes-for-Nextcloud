@@ -43,6 +43,7 @@
     <string name="checklist_checked_header">Выполненные (%1$d)</string>
     <string name="editor_converted_to_text">Преобразовано в обычный текст</string>
     <string name="editor_checked_deleted">Выполненные пункты удалены</string>
+    <string name="checklist_item_deleted">Пункт удалён</string>
 
     <!-- Category Picker -->
     <string name="category_picker_title">Категория заметки</string>

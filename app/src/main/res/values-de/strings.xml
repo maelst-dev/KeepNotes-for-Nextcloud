@@ -41,6 +41,7 @@
     <string name="checklist_checked_header">Erledigt (%1$d)</string>
     <string name="editor_converted_to_text">In Fließtext umgewandelt</string>
     <string name="editor_checked_deleted">Erledigte Einträge gelöscht</string>
+    <string name="checklist_item_deleted">Eintrag gelöscht</string>
 
     <!-- Category Picker -->
     <string name="category_picker_title">Notizkategorie</string>

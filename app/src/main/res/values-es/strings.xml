@@ -41,6 +41,7 @@
     <string name="checklist_checked_header">Completados (%1$d)</string>
     <string name="editor_converted_to_text">Convertido a texto plano</string>
     <string name="editor_checked_deleted">Elementos completados eliminados</string>
+    <string name="checklist_item_deleted">Elemento eliminado</string>
 
     <!-- Category Picker -->
     <string name="category_picker_title">Categoría de la nota</string>

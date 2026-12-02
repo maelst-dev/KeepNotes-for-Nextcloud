@@ -490,6 +490,39 @@ class EditorViewModelTest {
         assertEquals(EditorUiState.Saved, viewModel.uiState.value)
     }
 
+    @Test
+    fun `saveNote updates baseline snapshot so hasChanges returns false and discardDraft leaves no draft on reopen`() = runTest(testDispatcher) {
+        val note = NoteEntity(
+            id = 7L,
+            serverId = 107L,
+            title = "Initial",
+            content = "- [ ] One",
+            category = "",
+            favorite = false,
+            syncStatus = SyncStatus.SYNCED
+        )
+        fakeDao.notes[7L] = note
+
+        viewModel.loadNote(7L)
+        advanceUntilIdle()
+
+        viewModel.saveDraft("Initial", "- [ ] One\n- [ ] Two", "", false)
+        assertTrue(fakeDraftStorage.hasDraft(7L))
+
+        viewModel.discardDraft()
+        assertFalse(fakeDraftStorage.hasDraft(7L))
+
+        val reopened = EditorViewModel(repository, fakeDraftStorage)
+        reopened.loadNote(7L)
+        advanceUntilIdle()
+        assertFalse(reopened.hasRestoredDraft.value)
+        assertEquals("- [ ] One", reopened.content.value)
+
+        reopened.saveNote("Updated", "- [ ] One\n- [ ] Two", "List", true)
+        advanceUntilIdle()
+        assertFalse(reopened.hasChanges("Updated", "- [ ] One\n- [ ] Two", "List", true))
+    }
+
     private class FakeDraftStorage : DraftStorage(null) {
         val drafts = mutableMapOf<String, NoteDraft>()
 

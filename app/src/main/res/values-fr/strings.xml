@@ -41,6 +41,7 @@
     <string name="checklist_checked_header">Terminés (%1$d)</string>
     <string name="editor_converted_to_text">Converti en texte brut</string>
     <string name="editor_checked_deleted">Éléments cochés supprimés</string>
+    <string name="checklist_item_deleted">Élément supprimé</string>
 
     <!-- Category Picker -->
     <string name="category_picker_title">Catégorie de la note</string>
