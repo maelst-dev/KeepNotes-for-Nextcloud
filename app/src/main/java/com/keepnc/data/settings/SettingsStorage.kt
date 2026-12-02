@@ -72,6 +72,23 @@ open class SettingsStorage {
     }
     open val appTheme: StateFlow<AppTheme> by lazy { _appTheme.asStateFlow() }
 
+    private val _moveCheckedToBottom: MutableStateFlow<Boolean> by lazy {
+        MutableStateFlow(prefs.getBoolean(KEY_MOVE_CHECKED_TO_BOTTOM, DEFAULT_MOVE_CHECKED_TO_BOTTOM))
+    }
+    open val moveCheckedToBottom: StateFlow<Boolean> by lazy { _moveCheckedToBottom.asStateFlow() }
+
+    private val _strikethroughCheckedInMarkdown: MutableStateFlow<Boolean> by lazy {
+        MutableStateFlow(
+            prefs.getBoolean(
+                KEY_STRIKETHROUGH_CHECKED_IN_MARKDOWN,
+                DEFAULT_STRIKETHROUGH_CHECKED_IN_MARKDOWN
+            )
+        )
+    }
+    open val strikethroughCheckedInMarkdown: StateFlow<Boolean> by lazy {
+        _strikethroughCheckedInMarkdown.asStateFlow()
+    }
+
     open fun isConfirmSaveOnExit(): Boolean =
         prefs.getBoolean(KEY_CONFIRM_SAVE_ON_EXIT, DEFAULT_CONFIRM_SAVE_ON_EXIT)
 
@@ -120,6 +137,25 @@ open class SettingsStorage {
         _appTheme.value = theme
     }
 
+    open fun isMoveCheckedToBottom(): Boolean =
+        prefs.getBoolean(KEY_MOVE_CHECKED_TO_BOTTOM, DEFAULT_MOVE_CHECKED_TO_BOTTOM)
+
+    open fun setMoveCheckedToBottom(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_MOVE_CHECKED_TO_BOTTOM, enabled).apply()
+        _moveCheckedToBottom.value = enabled
+    }
+
+    open fun isStrikethroughCheckedInMarkdown(): Boolean =
+        prefs.getBoolean(
+            KEY_STRIKETHROUGH_CHECKED_IN_MARKDOWN,
+            DEFAULT_STRIKETHROUGH_CHECKED_IN_MARKDOWN
+        )
+
+    open fun setStrikethroughCheckedInMarkdown(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_STRIKETHROUGH_CHECKED_IN_MARKDOWN, enabled).apply()
+        _strikethroughCheckedInMarkdown.value = enabled
+    }
+
     companion object {
         const val PREFS_NAME = "keepnc_user_settings"
         const val KEY_CONFIRM_SAVE_ON_EXIT = "confirm_save_on_exit"
@@ -128,8 +164,12 @@ open class SettingsStorage {
         const val KEY_CARD_FONT_SIZE = "card_font_size"
         const val KEY_APP_LOCK_ENABLED = "app_lock_enabled"
         const val KEY_APP_THEME = "app_theme"
+        const val KEY_MOVE_CHECKED_TO_BOTTOM = "move_checked_to_bottom"
+        const val KEY_STRIKETHROUGH_CHECKED_IN_MARKDOWN = "strikethrough_checked_in_markdown"
         const val DEFAULT_CONFIRM_SAVE_ON_EXIT = true
         const val DEFAULT_CONFIRM_DELETE_NOTE = true
         const val DEFAULT_APP_LOCK_ENABLED = false
+        const val DEFAULT_MOVE_CHECKED_TO_BOTTOM = true
+        const val DEFAULT_STRIKETHROUGH_CHECKED_IN_MARKDOWN = true
     }
 }

@@ -36,6 +36,11 @@
     <string name="editor_favorite">Favori</string>
     <string name="editor_note_not_found">Note introuvable</string>
     <string name="editor_draft_restored">Brouillon non enregistré restauré</string>
+    <string name="checklist_add_item">Ajouter un élément</string>
+    <string name="checklist_item_hint">Élément de liste</string>
+    <string name="checklist_checked_header">Terminés (%1$d)</string>
+    <string name="editor_converted_to_text">Converti en texte brut</string>
+    <string name="editor_checked_deleted">Éléments cochés supprimés</string>
 
     <!-- Category Picker -->
     <string name="category_picker_title">Catégorie de la note</string>
@@ -49,6 +54,7 @@
     <string name="action_sync">Synchroniser</string>
     <string name="action_save">Enregistrer</string>
     <string name="action_discard">Abandonner</string>
+    <string name="action_undo">Annuler</string>
     <string name="confirm">Supprimer</string>
     <string name="cancel">Annuler</string>
 
@@ -75,12 +81,19 @@
     <string name="editor_toggle_checkboxes">Cases à cocher</string>
     <string name="editor_more_actions">Plus d\'options</string>
     <string name="editor_action_show_checkboxes">Faire une liste</string>
+    <string name="editor_action_open_as_list">Ouvrir comme liste</string>
     <string name="editor_action_hide_checkboxes">Texte brut</string>
+    <string name="editor_action_edit_markdown">Modifier en Markdown</string>
+    <string name="editor_action_uncheck_all">Tout décocher</string>
+    <string name="editor_action_delete_checked">Supprimer les cochés</string>
     <string name="editor_action_category">Catégorie</string>
     <string name="editor_action_delete_note">Supprimer la note</string>
 
     <!-- Accessibility -->
     <string name="cd_new_note">Créer une note</string>
+    <string name="cd_new_list">Créer une liste</string>
+    <string name="cd_drag_item">Réorganiser l\'élément</string>
+    <string name="cd_remove_item">Supprimer l\'élément</string>
     <string name="cd_pinned">Épinglée</string>
     <string name="cd_unsynced">Modifications non synchronisées</string>
 
@@ -91,6 +104,10 @@
     <string name="settings_confirm_save_desc">Demander confirmation lors de la sortie de l\'éditeur. Si désactivé, les modifications sont enregistrées automatiquement.</string>
     <string name="settings_confirm_delete_title">Confirmation de suppression</string>
     <string name="settings_confirm_delete_desc">Demander confirmation avant de supprimer une note.</string>
+    <string name="settings_move_checked_title">Déplacer les éléments cochés en bas</string>
+    <string name="settings_move_checked_desc">Déplacer automatiquement les éléments cochés vers la section inférieure.</string>
+    <string name="settings_strikethrough_checked_title">Barrer les éléments cochés en Markdown</string>
+    <string name="settings_strikethrough_checked_desc">Entourer les éléments cochés de ~~tildes~~ pour qu\'ils soient aussi barrés dans Nextcloud Web.</string>
     <!-- Appearance -->
     <string name="settings_section_appearance">Apparence</string>
     <string name="settings_theme_title">Thème de l\'application</string>

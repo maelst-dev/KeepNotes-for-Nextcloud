@@ -36,6 +36,11 @@
     <string name="editor_favorite">Favorit</string>
     <string name="editor_note_not_found">Notiz nicht gefunden</string>
     <string name="editor_draft_restored">Ungespeicherter Entwurf wiederhergestellt</string>
+    <string name="checklist_add_item">Eintrag hinzufügen</string>
+    <string name="checklist_item_hint">Listeneintrag</string>
+    <string name="checklist_checked_header">Erledigt (%1$d)</string>
+    <string name="editor_converted_to_text">In Fließtext umgewandelt</string>
+    <string name="editor_checked_deleted">Erledigte Einträge gelöscht</string>
 
     <!-- Category Picker -->
     <string name="category_picker_title">Notizkategorie</string>
@@ -49,6 +54,7 @@
     <string name="action_sync">Synchronisieren</string>
     <string name="action_save">Speichern</string>
     <string name="action_discard">Verwerfen</string>
+    <string name="action_undo">Rückgängig</string>
     <string name="confirm">Löschen</string>
     <string name="cancel">Abbrechen</string>
 
@@ -75,12 +81,19 @@
     <string name="editor_toggle_checkboxes">Kontrollkästchen</string>
     <string name="editor_more_actions">Weitere Optionen</string>
     <string name="editor_action_show_checkboxes">Checkliste erstellen</string>
+    <string name="editor_action_open_as_list">Als Checkliste öffnen</string>
     <string name="editor_action_hide_checkboxes">Fließtext</string>
+    <string name="editor_action_edit_markdown">Als Markdown bearbeiten</string>
+    <string name="editor_action_uncheck_all">Alle abwählen</string>
+    <string name="editor_action_delete_checked">Erledigte löschen</string>
     <string name="editor_action_category">Kategorie</string>
     <string name="editor_action_delete_note">Notiz löschen</string>
 
     <!-- Accessibility -->
     <string name="cd_new_note">Notiz erstellen</string>
+    <string name="cd_new_list">Liste erstellen</string>
+    <string name="cd_drag_item">Eintrag verschieben</string>
+    <string name="cd_remove_item">Eintrag entfernen</string>
     <string name="cd_pinned">Angeheftet</string>
     <string name="cd_unsynced">Nicht synchronisierte Änderungen</string>
 
@@ -91,6 +104,10 @@
     <string name="settings_confirm_save_desc">Beim Verlassen des Editors nach dem Speichern fragen. Wenn deaktiviert, werden Änderungen automatisch gespeichert.</string>
     <string name="settings_confirm_delete_title">Löschen bestätigen</string>
     <string name="settings_confirm_delete_desc">Vor dem Löschen einer Notiz um Bestätigung bitten.</string>
+    <string name="settings_move_checked_title">Erledigte nach unten verschieben</string>
+    <string name="settings_move_checked_desc">Abgehakte Einträge automatisch in den unteren Bereich verschieben.</string>
+    <string name="settings_strikethrough_checked_title">Erledigte in Markdown durchstreichen</string>
+    <string name="settings_strikethrough_checked_desc">Abgehakte Einträge mit ~~Tilden~~ umschließen, damit sie auch in Nextcloud Web durchgestrichen sind.</string>
     <!-- Appearance -->
     <string name="settings_section_appearance">Erscheinungsbild</string>
     <string name="settings_theme_title">App-Design</string>

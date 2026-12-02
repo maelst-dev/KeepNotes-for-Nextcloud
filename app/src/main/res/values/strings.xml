@@ -38,6 +38,11 @@
     <string name="editor_note_not_found">Note not found</string>
     <string name="editor_draft_restored">Restored unsaved draft</string>
     <string name="editor_note_saved">Note saved</string>
+    <string name="checklist_add_item">Add item</string>
+    <string name="checklist_item_hint">List item</string>
+    <string name="checklist_checked_header">Checked items (%1$d)</string>
+    <string name="editor_converted_to_text">Converted to plain text</string>
+    <string name="editor_checked_deleted">Checked items deleted</string>
 
     <!-- Category Picker -->
     <string name="category_picker_title">Note category</string>
@@ -51,6 +56,7 @@
     <string name="action_sync">Sync</string>
     <string name="action_save">Save</string>
     <string name="action_discard">Discard</string>
+    <string name="action_undo">Undo</string>
     <string name="action_clear_selection">Clear selection</string>
     <string name="action_delete_selected">Delete selected</string>
     <string name="confirm">Delete</string>
@@ -81,12 +87,19 @@
     <string name="editor_toggle_checkboxes">Checkboxes</string>
     <string name="editor_more_actions">More options</string>
     <string name="editor_action_show_checkboxes">Make checklist</string>
+    <string name="editor_action_open_as_list">Open as checklist</string>
     <string name="editor_action_hide_checkboxes">Plain text</string>
+    <string name="editor_action_edit_markdown">Edit as Markdown</string>
+    <string name="editor_action_uncheck_all">Uncheck all items</string>
+    <string name="editor_action_delete_checked">Delete checked items</string>
     <string name="editor_action_category">Category</string>
     <string name="editor_action_delete_note">Delete note</string>
 
     <!-- Accessibility -->
     <string name="cd_new_note">Create note</string>
+    <string name="cd_new_list">Create list</string>
+    <string name="cd_drag_item">Reorder item</string>
+    <string name="cd_remove_item">Remove item</string>
     <string name="cd_pinned">Pinned</string>
     <string name="cd_unsynced">Unsynced changes</string>
 
@@ -97,6 +110,10 @@
     <string name="settings_confirm_save_desc">Ask to save changes when exiting the editor. If disabled, changes are saved automatically.</string>
     <string name="settings_confirm_delete_title">Delete confirmation</string>
     <string name="settings_confirm_delete_desc">Ask for confirmation before deleting a note.</string>
+    <string name="settings_move_checked_title">Move checked items to bottom</string>
+    <string name="settings_move_checked_desc">Automatically move completed checklist items to the bottom section.</string>
+    <string name="settings_strikethrough_checked_title">Strikethrough checked items in Markdown</string>
+    <string name="settings_strikethrough_checked_desc">Wrap checked items with ~~tildes~~ so they also appear struck through in Nextcloud Web.</string>
     <!-- Appearance -->
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_theme_title">App theme</string>

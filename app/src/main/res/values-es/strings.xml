@@ -36,6 +36,11 @@
     <string name="editor_favorite">Favorita</string>
     <string name="editor_note_not_found">Nota no encontrada</string>
     <string name="editor_draft_restored">Borrador no guardado restaurado</string>
+    <string name="checklist_add_item">Añadir elemento</string>
+    <string name="checklist_item_hint">Elemento de la lista</string>
+    <string name="checklist_checked_header">Completados (%1$d)</string>
+    <string name="editor_converted_to_text">Convertido a texto plano</string>
+    <string name="editor_checked_deleted">Elementos completados eliminados</string>
 
     <!-- Category Picker -->
     <string name="category_picker_title">Categoría de la nota</string>
@@ -49,6 +54,7 @@
     <string name="action_sync">Sincronizar</string>
     <string name="action_save">Guardar</string>
     <string name="action_discard">Descartar</string>
+    <string name="action_undo">Deshacer</string>
     <string name="confirm">Eliminar</string>
     <string name="cancel">Cancelar</string>
 
@@ -75,12 +81,19 @@
     <string name="editor_toggle_checkboxes">Casillas</string>
     <string name="editor_more_actions">Más opciones</string>
     <string name="editor_action_show_checkboxes">Crear lista</string>
+    <string name="editor_action_open_as_list">Abrir como lista</string>
     <string name="editor_action_hide_checkboxes">Texto plano</string>
+    <string name="editor_action_edit_markdown">Editar como Markdown</string>
+    <string name="editor_action_uncheck_all">Desmarcar todo</string>
+    <string name="editor_action_delete_checked">Eliminar completados</string>
     <string name="editor_action_category">Categoría</string>
     <string name="editor_action_delete_note">Eliminar nota</string>
 
     <!-- Accessibility -->
     <string name="cd_new_note">Crear nota</string>
+    <string name="cd_new_list">Crear lista</string>
+    <string name="cd_drag_item">Reordenar elemento</string>
+    <string name="cd_remove_item">Quitar elemento</string>
     <string name="cd_pinned">Fijada</string>
     <string name="cd_unsynced">Cambios no sincronizados</string>
 
@@ -91,6 +104,10 @@
     <string name="settings_confirm_save_desc">Preguntar si se guardan los cambios al salir del editor. Si se desactiva, los cambios se guardan automáticamente.</string>
     <string name="settings_confirm_delete_title">Confirmar al eliminar</string>
     <string name="settings_confirm_delete_desc">Pedir confirmación antes de eliminar una nota.</string>
+    <string name="settings_move_checked_title">Mover completados al final</string>
+    <string name="settings_move_checked_desc">Mover automáticamente los elementos marcados a la sección inferior.</string>
+    <string name="settings_strikethrough_checked_title">Tachar completados en Markdown</string>
+    <string name="settings_strikethrough_checked_desc">Envolver los elementos marcados con ~~virgulillas~~ para verlos tachados también en Nextcloud Web.</string>
     <!-- Appearance -->
     <string name="settings_section_appearance">Apariencia</string>
     <string name="settings_theme_title">Tema de la aplicación</string>

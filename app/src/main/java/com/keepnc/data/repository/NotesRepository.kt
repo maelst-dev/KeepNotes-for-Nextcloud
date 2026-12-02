@@ -173,27 +173,14 @@ class NotesRepository @Inject constructor(
                                 val dto = notesApi.createNote(
                                     NoteCreateRequest(note.title, note.content, note.category, note.favorite)
                                 )
-                                noteDao.update(
-                                    note.copy(
-                                        serverId = dto.id,
-                                        etag = dto.etag,
-                                        modified = dto.modified,
-                                        syncStatus = SyncStatus.SYNCED
-                                    )
-                                )
+                                reconcilePushedNote(pushedSnapshot = note, dto = dto, wasCreatedOnServer = true)
                             } else {
                                 // Existing note: update on server
                                 val dto = notesApi.updateNote(
                                     note.serverId,
                                     NoteUpdateRequest(note.title, note.content, note.category, note.favorite)
                                 )
-                                noteDao.update(
-                                    note.copy(
-                                        etag = dto.etag,
-                                        modified = dto.modified,
-                                        syncStatus = SyncStatus.SYNCED
-                                    )
-                                )
+                                reconcilePushedNote(pushedSnapshot = note, dto = dto, wasCreatedOnServer = false)
                             }
                         } catch (e: HttpException) {
                             if (e.code() == 404 && note.serverId != null) {
@@ -201,14 +188,7 @@ class NotesRepository @Inject constructor(
                                 val dto = notesApi.createNote(
                                     NoteCreateRequest(note.title, note.content, note.category, note.favorite)
                                 )
-                                noteDao.update(
-                                    note.copy(
-                                        serverId = dto.id,
-                                        etag = dto.etag,
-                                        modified = dto.modified,
-                                        syncStatus = SyncStatus.SYNCED
-                                    )
-                                )
+                                reconcilePushedNote(pushedSnapshot = note, dto = dto, wasCreatedOnServer = true)
                             } else {
                                 Log.e(tag, "Failed to push note ${note.id}: ${e.message}")
                             }
@@ -345,6 +325,62 @@ class NotesRepository @Inject constructor(
             noteDao.clearAll()
         }
     }
+
+    /**
+     * Reconciles a pushed note with the latest Room row in case the user edited or deleted
+     * it locally while the network request was in flight.
+     */
+    private suspend fun reconcilePushedNote(
+        pushedSnapshot: NoteEntity,
+        dto: NoteDto,
+        wasCreatedOnServer: Boolean
+    ) {
+        val latest = noteDao.getNoteById(pushedSnapshot.id)
+        if (latest == null) {
+            if (wasCreatedOnServer) {
+                runCatching { notesApi.deleteNote(dto.id) }
+            }
+            return
+        }
+
+        when {
+            latest.syncStatus == SyncStatus.PENDING_DELETE -> {
+                noteDao.update(
+                    latest.copy(
+                        serverId = dto.id,
+                        etag = dto.etag,
+                        modified = dto.modified
+                    )
+                )
+            }
+            hasLocalEditsSince(latest, pushedSnapshot) -> {
+                noteDao.update(
+                    latest.copy(
+                        serverId = dto.id,
+                        etag = dto.etag,
+                        syncStatus = SyncStatus.DIRTY
+                    )
+                )
+                resyncRequested.set(true)
+            }
+            else -> {
+                noteDao.update(
+                    latest.copy(
+                        serverId = dto.id,
+                        etag = dto.etag,
+                        modified = dto.modified,
+                        syncStatus = SyncStatus.SYNCED
+                    )
+                )
+            }
+        }
+    }
+
+    private fun hasLocalEditsSince(latest: NoteEntity, snapshot: NoteEntity): Boolean =
+        latest.title != snapshot.title ||
+            latest.content != snapshot.content ||
+            latest.category != snapshot.category ||
+            latest.favorite != snapshot.favorite
 
     /**
      * Returns `true` when the server version of a note differs from the local copy.

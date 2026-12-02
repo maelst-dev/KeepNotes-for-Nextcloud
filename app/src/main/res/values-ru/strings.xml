@@ -38,6 +38,11 @@
     <string name="editor_note_not_found">Заметка не найдена</string>
     <string name="editor_draft_restored">Восстановлен несохраненный черновик</string>
     <string name="editor_note_saved">Заметка сохранена</string>
+    <string name="checklist_add_item">Добавить пункт</string>
+    <string name="checklist_item_hint">Пункт списка</string>
+    <string name="checklist_checked_header">Выполненные (%1$d)</string>
+    <string name="editor_converted_to_text">Преобразовано в обычный текст</string>
+    <string name="editor_checked_deleted">Выполненные пункты удалены</string>
 
     <!-- Category Picker -->
     <string name="category_picker_title">Категория заметки</string>
@@ -51,6 +56,7 @@
     <string name="action_sync">Синхронизировать</string>
     <string name="action_save">Сохранить</string>
     <string name="action_discard">Сбросить</string>
+    <string name="action_undo">Отменить</string>
     <string name="action_clear_selection">Сбросить выбор</string>
     <string name="action_delete_selected">Удалить выбранные</string>
     <string name="confirm">Удалить</string>
@@ -81,12 +87,19 @@
     <string name="editor_toggle_checkboxes">Флажки</string>
     <string name="editor_more_actions">Ещё</string>
     <string name="editor_action_show_checkboxes">Сделать список</string>
+    <string name="editor_action_open_as_list">Открыть как список</string>
     <string name="editor_action_hide_checkboxes">Обычный текст</string>
+    <string name="editor_action_edit_markdown">Редактировать как Markdown</string>
+    <string name="editor_action_uncheck_all">Снять все отметки</string>
+    <string name="editor_action_delete_checked">Удалить выполненные</string>
     <string name="editor_action_category">Категория</string>
     <string name="editor_action_delete_note">Удалить заметку</string>
 
     <!-- Accessibility -->
     <string name="cd_new_note">Создать заметку</string>
+    <string name="cd_new_list">Создать список</string>
+    <string name="cd_drag_item">Переместить пункт</string>
+    <string name="cd_remove_item">Удалить пункт</string>
     <string name="cd_pinned">Закреплена</string>
     <string name="cd_unsynced">Несинхронизированные изменения</string>
 
@@ -97,6 +110,10 @@
     <string name="settings_confirm_save_desc">Запрашивать подтверждение при выходе из редактора. Если отключено, изменения сохраняются автоматически.</string>
     <string name="settings_confirm_delete_title">Подтверждение удаления</string>
     <string name="settings_confirm_delete_desc">Запрашивать подтверждение перед удалением заметки.</string>
+    <string name="settings_move_checked_title">Перемещать выполненные вниз</string>
+    <string name="settings_move_checked_desc">Автоматически переносить отмеченные пункты списка в нижнюю секцию.</string>
+    <string name="settings_strikethrough_checked_title">Зачёркивать выполненные в Markdown</string>
+    <string name="settings_strikethrough_checked_desc">Оборачивать отмеченные пункты в ~~тильды~~, чтобы они были зачёркнуты и в веб-версии Nextcloud.</string>
     <!-- Appearance -->
     <string name="settings_section_appearance">Оформление</string>
     <string name="settings_theme_title">Тема оформления</string>

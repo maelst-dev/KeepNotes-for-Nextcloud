@@ -24,6 +24,9 @@ class SettingsViewModel @Inject constructor(
 
     val confirmSaveOnExit: StateFlow<Boolean> = settingsStorage.confirmSaveOnExit
     val confirmDeleteNote: StateFlow<Boolean> = settingsStorage.confirmDeleteNote
+    val moveCheckedToBottom: StateFlow<Boolean> = settingsStorage.moveCheckedToBottom
+    val strikethroughCheckedInMarkdown: StateFlow<Boolean> =
+        settingsStorage.strikethroughCheckedInMarkdown
     val appTheme: StateFlow<AppTheme> = settingsStorage.appTheme
     val editorFontSize: StateFlow<FontSizePreset> = settingsStorage.editorFontSize
     val cardFontSize: StateFlow<FontSizePreset> = settingsStorage.cardFontSize
@@ -41,6 +44,14 @@ class SettingsViewModel @Inject constructor(
 
     fun setConfirmDeleteNote(enabled: Boolean) {
         settingsStorage.setConfirmDeleteNote(enabled)
+    }
+
+    fun setMoveCheckedToBottom(enabled: Boolean) {
+        settingsStorage.setMoveCheckedToBottom(enabled)
+    }
+
+    fun setStrikethroughCheckedInMarkdown(enabled: Boolean) {
+        settingsStorage.setStrikethroughCheckedInMarkdown(enabled)
     }
 
     fun setAppTheme(theme: AppTheme) {

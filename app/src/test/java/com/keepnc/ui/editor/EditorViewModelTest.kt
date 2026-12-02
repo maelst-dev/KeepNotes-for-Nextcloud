@@ -454,6 +454,42 @@ class EditorViewModelTest {
         assertFalse(fakeDao.notes.containsKey(6L))
     }
 
+    @Test
+    fun `concurrent autoSave and saveNote on new note creates only one note without duplicates`() = runTest(testDispatcher) {
+        viewModel.loadNote(null)
+        advanceUntilIdle()
+
+        val insertGate = CompletableDeferred<Unit>()
+        fakeDao.insertGate = insertGate
+
+        viewModel.autoSave(
+            titleText = "List",
+            contentText = "- [ ] Item 1",
+            categoryText = "",
+            favorite = false
+        )
+        runCurrent()
+
+        // While first insert is in flight, saveNote is triggered on exit
+        viewModel.saveNote(
+            titleText = "List",
+            contentText = "- [ ] Item 1\n- [ ] Item 2",
+            categoryText = "Work",
+            favorite = true
+        )
+        runCurrent()
+
+        insertGate.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(1, fakeDao.notes.size)
+        val savedNote = fakeDao.notes.values.single()
+        assertEquals("- [ ] Item 1\n- [ ] Item 2", savedNote.content)
+        assertEquals("Work", savedNote.category)
+        assertTrue(savedNote.favorite)
+        assertEquals(EditorUiState.Saved, viewModel.uiState.value)
+    }
+
     private class FakeDraftStorage : DraftStorage(null) {
         val drafts = mutableMapOf<String, NoteDraft>()
 
@@ -481,6 +517,7 @@ class EditorViewModelTest {
     private class FakeNoteDao : NoteDao {
         val notes = mutableMapOf<Long, NoteEntity>()
         var onUpdate: (() -> Unit)? = null
+        var insertGate: CompletableDeferred<Unit>? = null
 
         override fun getAllNotes(): Flow<List<NoteEntity>> = flowOf(notes.values.toList())
         override fun getNotesByCategory(category: String): Flow<List<NoteEntity>> = flowOf(notes.values.filter { it.category == category })
@@ -493,6 +530,7 @@ class EditorViewModelTest {
         override suspend fun getDirtyNotes(): List<NoteEntity> = notes.values.filter { it.syncStatus == SyncStatus.DIRTY }
         override suspend fun getPendingDeleteNotes(): List<NoteEntity> = notes.values.filter { it.syncStatus == SyncStatus.PENDING_DELETE }
         override suspend fun insert(note: NoteEntity): Long {
+            insertGate?.await()
             val newId = (notes.keys.maxOrNull() ?: 0L) + 1L
             val created = note.copy(id = newId)
             notes[newId] = created

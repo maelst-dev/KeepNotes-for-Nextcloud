@@ -23,6 +23,9 @@ class EditorActionsBottomSheet : BottomSheetDialogFragment() {
     private val binding get() = _binding!!
 
     var onToggleCheckboxesListener: (() -> Unit)? = null
+    var onEditAsMarkdownClickListener: (() -> Unit)? = null
+    var onUncheckAllClickListener: (() -> Unit)? = null
+    var onDeleteCheckedClickListener: (() -> Unit)? = null
     var onCategoryClickListener: (() -> Unit)? = null
     var onDeleteClickListener: (() -> Unit)? = null
 
@@ -38,16 +41,42 @@ class EditorActionsBottomSheet : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val hasCheckboxes = arguments?.getBoolean(ARG_HAS_CHECKBOXES) ?: false
+        val isChecklistMode = arguments?.getBoolean(ARG_IS_CHECKLIST_MODE) ?: false
+        val isFullChecklist = arguments?.getBoolean(ARG_IS_FULL_CHECKLIST) ?: false
+        val hasCheckedItems = arguments?.getBoolean(ARG_HAS_CHECKED_ITEMS) ?: false
 
         binding.tvToggleCheckboxes.text = getString(
-            if (hasCheckboxes) R.string.editor_action_hide_checkboxes
-            else R.string.editor_action_show_checkboxes
+            when {
+                isChecklistMode -> R.string.editor_action_hide_checkboxes
+                isFullChecklist -> R.string.editor_action_open_as_list
+                else -> R.string.editor_action_show_checkboxes
+            }
         )
+
+        binding.actionEditMarkdown.visibility = if (isChecklistMode) View.VISIBLE else View.GONE
+        binding.actionUncheckAll.visibility =
+            if (isChecklistMode && hasCheckedItems) View.VISIBLE else View.GONE
+        binding.actionDeleteChecked.visibility =
+            if (isChecklistMode && hasCheckedItems) View.VISIBLE else View.GONE
 
         binding.actionToggleCheckboxes.setOnClickListener {
             dismiss()
             onToggleCheckboxesListener?.invoke()
+        }
+
+        binding.actionEditMarkdown.setOnClickListener {
+            dismiss()
+            onEditAsMarkdownClickListener?.invoke()
+        }
+
+        binding.actionUncheckAll.setOnClickListener {
+            dismiss()
+            onUncheckAllClickListener?.invoke()
+        }
+
+        binding.actionDeleteChecked.setOnClickListener {
+            dismiss()
+            onDeleteCheckedClickListener?.invoke()
         }
 
         binding.actionCategory.setOnClickListener {
@@ -68,11 +97,21 @@ class EditorActionsBottomSheet : BottomSheetDialogFragment() {
 
     companion object {
         const val TAG = "EditorActionsBottomSheet"
-        private const val ARG_HAS_CHECKBOXES = "has_checkboxes"
+        private const val ARG_IS_CHECKLIST_MODE = "is_checklist_mode"
+        private const val ARG_IS_FULL_CHECKLIST = "is_full_checklist"
+        private const val ARG_HAS_CHECKED_ITEMS = "has_checked_items"
 
-        fun newInstance(hasCheckboxes: Boolean): EditorActionsBottomSheet {
+        fun newInstance(
+            isChecklistMode: Boolean,
+            isFullChecklist: Boolean,
+            hasCheckedItems: Boolean
+        ): EditorActionsBottomSheet {
             return EditorActionsBottomSheet().apply {
-                arguments = bundleOf(ARG_HAS_CHECKBOXES to hasCheckboxes)
+                arguments = bundleOf(
+                    ARG_IS_CHECKLIST_MODE to isChecklistMode,
+                    ARG_IS_FULL_CHECKLIST to isFullChecklist,
+                    ARG_HAS_CHECKED_ITEMS to hasCheckedItems
+                )
             }
         }
     }

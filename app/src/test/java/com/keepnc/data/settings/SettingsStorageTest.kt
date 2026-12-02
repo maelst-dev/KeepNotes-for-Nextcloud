@@ -127,6 +127,40 @@ class SettingsStorageTest {
         assertEquals(AppTheme.LIGHT, storage.appTheme.value)
     }
 
+    @Test
+    fun `default values for checklist settings are true`() {
+        assertTrue(storage.isMoveCheckedToBottom())
+        assertTrue(storage.moveCheckedToBottom.value)
+        assertTrue(storage.isStrikethroughCheckedInMarkdown())
+        assertTrue(storage.strikethroughCheckedInMarkdown.value)
+    }
+
+    @Test
+    fun `setMoveCheckedToBottom updates preference and stateflow`() {
+        storage.setMoveCheckedToBottom(false)
+
+        assertFalse(storage.isMoveCheckedToBottom())
+        assertFalse(storage.moveCheckedToBottom.value)
+        assertFalse(fakePrefs.getBoolean(SettingsStorage.KEY_MOVE_CHECKED_TO_BOTTOM, true))
+
+        storage.setMoveCheckedToBottom(true)
+        assertTrue(storage.isMoveCheckedToBottom())
+        assertTrue(storage.moveCheckedToBottom.value)
+    }
+
+    @Test
+    fun `setStrikethroughCheckedInMarkdown updates preference and stateflow`() {
+        storage.setStrikethroughCheckedInMarkdown(false)
+
+        assertFalse(storage.isStrikethroughCheckedInMarkdown())
+        assertFalse(storage.strikethroughCheckedInMarkdown.value)
+        assertFalse(fakePrefs.getBoolean(SettingsStorage.KEY_STRIKETHROUGH_CHECKED_IN_MARKDOWN, true))
+
+        storage.setStrikethroughCheckedInMarkdown(true)
+        assertTrue(storage.isStrikethroughCheckedInMarkdown())
+        assertTrue(storage.strikethroughCheckedInMarkdown.value)
+    }
+
     private class FakeSharedPreferences : SharedPreferences {
         private val values = mutableMapOf<String, Any?>()
 

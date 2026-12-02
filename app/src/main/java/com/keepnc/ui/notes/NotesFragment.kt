@@ -133,7 +133,13 @@ class NotesFragment : Fragment() {
             // Navigate to editor with no note ID (creates a new note)
             findNavController().navigate(
                 R.id.action_notesFragment_to_editorFragment,
-                bundleOf("note_id" to -1L)
+                bundleOf("note_id" to -1L, "start_as_list" to false)
+            )
+        }
+        binding.fabNewList.setOnClickListener {
+            findNavController().navigate(
+                R.id.action_notesFragment_to_editorFragment,
+                bundleOf("note_id" to -1L, "start_as_list" to true)
             )
         }
     }
@@ -308,9 +314,11 @@ class NotesFragment : Fragment() {
 
                     if (isSelectionMode) {
                         binding.fab.hide()
+                        binding.fabNewList.hide()
                         binding.swipeRefresh.isEnabled = false
                     } else {
                         binding.fab.show()
+                        binding.fabNewList.show()
                         binding.swipeRefresh.isEnabled = true
                     }
 

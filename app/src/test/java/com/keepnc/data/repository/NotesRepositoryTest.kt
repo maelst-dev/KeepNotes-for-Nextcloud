@@ -12,11 +12,13 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -117,6 +119,61 @@ class NotesRepositoryTest {
         assertEquals(2, fakeApi.getNotesCalls)
     }
 
+    @Test
+    fun `local edit while PUT is in flight preserves newer content and keeps DIRTY status`() = runTest(testDispatcher) {
+        fakeDao.notes[1L] = NoteEntity(
+            id = 1L,
+            serverId = 100L,
+            title = "Shopping",
+            content = "- [ ] Milk",
+            etag = "etag-1",
+            modified = 10L,
+            syncStatus = SyncStatus.DIRTY
+        )
+        val updateGate = CompletableDeferred<Unit>()
+        fakeApi.updateNoteGate = updateGate
+
+        val syncJob = launch { repository.syncWithServer() }
+        runCurrent()
+
+        // User checks another item while PUT /notes/100 is still in flight
+        repository.updateNote(1L, "Shopping", "- [x] Milk\n- [ ] Bread", "", false)
+        fakeApi.remoteNotes.add(
+            NoteDto(id = 100L, title = "Shopping", content = "- [ ] Milk", etag = "etag-2", modified = 20L)
+        )
+        updateGate.complete(Unit)
+        syncJob.join()
+
+        val local = fakeDao.notes[1L]!!
+        assertEquals("- [x] Milk\n- [ ] Bread", local.content)
+        assertEquals(SyncStatus.DIRTY, local.syncStatus)
+        assertEquals("etag-2", local.etag)
+    }
+
+    @Test
+    fun `deleting unsynced note while POST is in flight deletes remote note and does not resurrect locally`() = runTest(testDispatcher) {
+        fakeDao.notes[1L] = NoteEntity(
+            id = 1L,
+            serverId = null,
+            title = "Temp",
+            content = "- [ ] A",
+            syncStatus = SyncStatus.DIRTY
+        )
+        val createGate = CompletableDeferred<Unit>()
+        fakeApi.createNoteGate = createGate
+
+        val syncJob = launch { repository.syncWithServer() }
+        runCurrent()
+
+        // User deletes unsynced note before POST completes
+        repository.deleteNote(1L)
+        createGate.complete(Unit)
+        syncJob.join()
+
+        assertFalse(fakeDao.notes.containsKey(1L))
+        assertTrue(999L in fakeApi.deletedNoteIds)
+    }
+
     private class FakeNoteDao : NoteDao {
         val notes = mutableMapOf<Long, NoteEntity>()
 
@@ -155,8 +212,11 @@ class NotesRepositoryTest {
 
     private class FakeNotesApi : NotesApi {
         val remoteNotes = mutableListOf<NoteDto>()
+        val deletedNoteIds = mutableListOf<Long>()
         var getNotesCalls = 0
         var firstGetNotesGate: CompletableDeferred<Unit>? = null
+        var createNoteGate: CompletableDeferred<Unit>? = null
+        var updateNoteGate: CompletableDeferred<Unit>? = null
 
         override suspend fun getNotes(): List<NoteDto> {
             getNotesCalls++
@@ -167,9 +227,18 @@ class NotesRepositoryTest {
             return remoteNotes
         }
         override suspend fun getNote(id: Long): NoteDto = remoteNotes.first { it.id == id }
-        override suspend fun createNote(note: NoteCreateRequest): NoteDto = NoteDto(id = 999L, title = note.title, content = note.content)
-        override suspend fun updateNote(id: Long, note: NoteUpdateRequest): NoteDto = NoteDto(id = id, title = note.title, content = note.content)
+        override suspend fun createNote(note: NoteCreateRequest): NoteDto {
+            createNoteGate?.await()
+            val created = NoteDto(id = 999L, title = note.title, content = note.content, etag = "etag-new", modified = 100L)
+            remoteNotes.add(created)
+            return created
+        }
+        override suspend fun updateNote(id: Long, note: NoteUpdateRequest): NoteDto {
+            updateNoteGate?.await()
+            return NoteDto(id = id, title = note.title, content = note.content, etag = "etag-2", modified = 20L)
+        }
         override suspend fun deleteNote(id: Long) {
+            deletedNoteIds.add(id)
             remoteNotes.removeAll { it.id == id }
         }
     }

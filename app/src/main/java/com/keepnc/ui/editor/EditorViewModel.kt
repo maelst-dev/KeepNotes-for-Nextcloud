@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 /**
@@ -31,6 +33,7 @@ class EditorViewModel @Inject constructor(
 
     // Holds the local DB id of the note being edited; null means new note
     private var noteId: Long? = null
+    private val saveMutex = Mutex()
 
     // Initial snapshot of the note when loaded — used to detect unsaved changes
     private var initialTitle: String = ""
@@ -189,30 +192,32 @@ class EditorViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            try {
-                val currentId = noteId
-                val savedId = if (currentId == null) {
-                    val newId = repository.createNote(titleText, contentText, categoryText, favorite)
-                    noteId = newId
-                    newId
-                } else {
-                    repository.updateNote(currentId, titleText, contentText, categoryText, favorite)
-                    currentId
+            saveMutex.withLock {
+                try {
+                    val currentId = noteId
+                    val savedId = if (currentId == null) {
+                        val newId = repository.createNote(titleText, contentText, categoryText, favorite)
+                        noteId = newId
+                        newId
+                    } else {
+                        repository.updateNote(currentId, titleText, contentText, categoryText, favorite)
+                        currentId
+                    }
+                    initialTitle = titleText
+                    initialContent = contentText
+                    initialCategory = categoryText
+                    initialFavorite = favorite
+                    hasRestoredDraft.value = false
+
+                    draftStorage.clearDraft(currentId)
+                    draftStorage.clearDraft(savedId)
+                    draftStorage.clearDraft(null)
+                    _savedSnapshotVersion.value += 1
+
+                    repository.triggerBackgroundSync()
+                } catch (e: Exception) {
+                    // Room write succeeded; ignore transient network sync errors during auto-save
                 }
-                initialTitle = titleText
-                initialContent = contentText
-                initialCategory = categoryText
-                initialFavorite = favorite
-                hasRestoredDraft.value = false
-
-                draftStorage.clearDraft(currentId)
-                draftStorage.clearDraft(savedId)
-                draftStorage.clearDraft(null)
-                _savedSnapshotVersion.value += 1
-
-                repository.triggerBackgroundSync()
-            } catch (e: Exception) {
-                // Room write succeeded; ignore transient network sync errors during auto-save
             }
         }
     }
@@ -273,23 +278,29 @@ class EditorViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            _uiState.value = EditorUiState.Saving
-            try {
-                val currentId = noteId
-                if (currentId == null) {
-                    repository.createNote(titleText, contentText, categoryText, favorite)
-                } else {
-                    repository.updateNote(currentId, titleText, contentText, categoryText, favorite)
+            saveMutex.withLock {
+                _uiState.value = EditorUiState.Saving
+                try {
+                    val currentId = noteId
+                    val savedId = if (currentId == null) {
+                        val newId = repository.createNote(titleText, contentText, categoryText, favorite)
+                        noteId = newId
+                        newId
+                    } else {
+                        repository.updateNote(currentId, titleText, contentText, categoryText, favorite)
+                        currentId
+                    }
+                    draftStorage.clearDraft(currentId)
+                    draftStorage.clearDraft(savedId)
+                    draftStorage.clearDraft(null)
+                    // Dispatch sync in repository background scope so editor exits immediately
+                    repository.triggerBackgroundSync()
+                    _uiState.value = EditorUiState.Saved
+                } catch (e: Exception) {
+                    draftStorage.clearDraft(noteId)
+                    draftStorage.clearDraft(null)
+                    _uiState.value = EditorUiState.Saved
                 }
-                draftStorage.clearDraft(currentId)
-                draftStorage.clearDraft(null)
-                // Dispatch sync in repository background scope so editor exits immediately
-                repository.triggerBackgroundSync()
-                _uiState.value = EditorUiState.Saved
-            } catch (e: Exception) {
-                draftStorage.clearDraft(noteId)
-                draftStorage.clearDraft(null)
-                _uiState.value = EditorUiState.Saved
             }
         }
     }
@@ -299,24 +310,26 @@ class EditorViewModel @Inject constructor(
      * background server sync, and transitions immediately to [EditorUiState.Saved].
      */
     fun deleteNote() {
-        val currentId = noteId
-        draftStorage.clearDraft(currentId)
-        draftStorage.clearDraft(null)
-
-        if (currentId == null) {
-            // Unsaved new note — simply exit
-            _uiState.value = EditorUiState.Saved
-            return
-        }
-
         viewModelScope.launch {
-            _uiState.value = EditorUiState.Saving
-            try {
-                repository.deleteNote(currentId)
-                repository.triggerBackgroundSync()
-                _uiState.value = EditorUiState.Saved
-            } catch (e: Exception) {
-                _uiState.value = EditorUiState.Saved
+            saveMutex.withLock {
+                val currentId = noteId
+                draftStorage.clearDraft(currentId)
+                draftStorage.clearDraft(null)
+
+                if (currentId == null) {
+                    // Unsaved new note — simply exit
+                    _uiState.value = EditorUiState.Saved
+                    return@withLock
+                }
+
+                _uiState.value = EditorUiState.Saving
+                try {
+                    repository.deleteNote(currentId)
+                    repository.triggerBackgroundSync()
+                    _uiState.value = EditorUiState.Saved
+                } catch (e: Exception) {
+                    _uiState.value = EditorUiState.Saved
+                }
             }
         }
     }

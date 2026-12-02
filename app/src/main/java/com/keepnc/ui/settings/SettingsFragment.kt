@@ -58,6 +58,14 @@ class SettingsFragment : Fragment() {
             viewModel.setConfirmDeleteNote(!binding.switchConfirmDelete.isChecked)
         }
 
+        binding.rowMoveCheckedToBottom.setOnClickListener {
+            viewModel.setMoveCheckedToBottom(!binding.switchMoveCheckedToBottom.isChecked)
+        }
+
+        binding.rowStrikethroughChecked.setOnClickListener {
+            viewModel.setStrikethroughCheckedInMarkdown(!binding.switchStrikethroughChecked.isChecked)
+        }
+
         binding.rowAppTheme.setOnClickListener {
             showThemeDialog()
         }
@@ -195,6 +203,16 @@ class SettingsFragment : Fragment() {
                 launch {
                     viewModel.confirmDeleteNote.collect { isChecked ->
                         binding.switchConfirmDelete.isChecked = isChecked
+                    }
+                }
+                launch {
+                    viewModel.moveCheckedToBottom.collect { isChecked ->
+                        binding.switchMoveCheckedToBottom.isChecked = isChecked
+                    }
+                }
+                launch {
+                    viewModel.strikethroughCheckedInMarkdown.collect { isChecked ->
+                        binding.switchStrikethroughChecked.isChecked = isChecked
                     }
                 }
                 launch {
