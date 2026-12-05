@@ -29,13 +29,11 @@ import javax.inject.Singleton
  * live as long as the Application does — they are created once and shared everywhere.
  *
  * IMPORTANT — Dynamic base URL:
- * Retrofit requires a base URL at construction time, but we only know the Nextcloud
- * server URL after the user logs in. Our solution for v1:
- * - We build Retrofit with a placeholder URL if none is stored.
- * - After login, the app's process is restarted (via finishAffinity + startActivity)
- *   so Retrofit is reconstructed with the real URL.
- * TODO: Replace with a proper dynamic URL approach (e.g. a UrlProvider singleton
- *       that AuthInterceptor reads) to avoid needing a process restart.
+ * Retrofit requires a base URL at construction time, while the Nextcloud server URL
+ * is only known after Login Flow v2 succeeds (or changes on account switch).
+ * We initialize Retrofit with the stored URL (or a placeholder URL when logged out)
+ * and rely on [AuthInterceptor] to dynamically rewrite the scheme, host, port, and
+ * base path on every request using the latest credentials from [TokenStorage].
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -100,7 +98,7 @@ object AppModule {
         tokenStorage: TokenStorage
     ): Retrofit {
         // Build the Notes API base URL from stored server URL, or use a placeholder.
-        // See the TODO above for a proper fix.
+        // AuthInterceptor rewrites outbound requests dynamically using TokenStorage.
         val baseUrl = tokenStorage.getServerUrl()
             ?.let { com.keepnc.data.remote.ServerUrlUtils.normalizeServerUrl(it) }
             ?.let { "$it/index.php/apps/notes/api/v1/" }

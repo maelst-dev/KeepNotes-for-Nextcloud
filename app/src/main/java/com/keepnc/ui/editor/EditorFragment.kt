@@ -49,20 +49,16 @@ import javax.inject.Inject
 /**
  * Note editor screen.
  *
- * ## Toolbar items
- * - **←** back arrow — saves and returns to notes list
- * - **★** star — toggles favorite / pinned state
- * - **👁 / ✏** eye / pencil — toggles Preview ↔ Edit mode
- *
  * ## Modes
- * - **Edit** (default for new notes): title input + content visible, category chip editable.
- * - **Preview** (default for existing notes): Markdown rendered in `tv_preview`,
- *   title input hidden (title shown in toolbar), category chip read-only.
+ * - **Edit** (`TEXT_EDIT`, default for new notes): title input + Markdown `et_content` visible, category chip editable.
+ * - **Preview** (`TEXT_PREVIEW`, default for existing text/mixed notes): Markdown rendered in `tv_preview`,
+ *   title input hidden (shown in toolbar), category chip read-only, checkboxes tappable via Markwon.
+ * - **Checklist** (`CHECKLIST`, default for pure task lists and new lists): single unified Google Keep-style
+ *   `RecyclerView` mode with inline editing, checkbox toggling, swipe-to-indent, drag-and-drop reorder,
+ *   and collapsible checked items section.
  *
  * ## Checklist features
- * - **Large checkboxes** (22 dp) rendered via [LargeTaskCheckboxSpan].
- * - **Tap to toggle** in Preview mode: tapping a checkbox updates `- [ ]` ↔ `- [x]` in
- *   `et_content` immediately so the state is persisted on save.
+ * - **Preview checkboxes**: rendered via [com.keepnc.ui.LargeTaskCheckboxDrawable] and tap-toggled in place.
  * - **Auto-continue** in Edit mode: pressing Enter on a task-list line (`- [ ] …` or `- [x] …`)
  *   automatically inserts `- [ ] ` on the new line.
  */

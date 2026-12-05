@@ -24,6 +24,7 @@
     <string name="notes_empty_favorites">No hay notas destacadas.</string>
     <string name="notes_search_hint">Buscar notas…</string>
     <string name="notes_categories">Categorías</string>
+    <string name="notes_selected_count">%1$d seleccionadas</string>
 
     <!-- Editor -->
     <string name="editor_title_label">Título de la nota</string>
@@ -36,6 +37,7 @@
     <string name="editor_favorite">Favorita</string>
     <string name="editor_note_not_found">Nota no encontrada</string>
     <string name="editor_draft_restored">Borrador no guardado restaurado</string>
+    <string name="editor_note_saved">Nota guardada</string>
     <string name="checklist_add_item">Añadir elemento</string>
     <string name="checklist_item_hint">Elemento de la lista</string>
     <string name="checklist_checked_header">Completados (%1$d)</string>
@@ -56,12 +58,16 @@
     <string name="action_save">Guardar</string>
     <string name="action_discard">Descartar</string>
     <string name="action_undo">Deshacer</string>
+    <string name="action_clear_selection">Borrar selección</string>
+    <string name="action_delete_selected">Eliminar seleccionadas</string>
     <string name="confirm">Eliminar</string>
     <string name="cancel">Cancelar</string>
 
     <!-- Dialogs -->
     <string name="delete_note_title">¿Eliminar nota?</string>
     <string name="delete_note_message">Esta nota se eliminará permanentemente.</string>
+    <string name="delete_notes_title">¿Eliminar notas seleccionadas?</string>
+    <string name="delete_notes_message">Las %1$d notas seleccionadas se eliminarán permanentemente.</string>
 
     <string name="save_changes_title">¿Guardar cambios?</string>
     <string name="save_changes_message">Tienes cambios sin guardar en esta nota.</string>

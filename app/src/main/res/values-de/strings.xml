@@ -24,6 +24,7 @@
     <string name="notes_empty_favorites">Noch keine angehefteten Notizen.</string>
     <string name="notes_search_hint">Notizen suchen…</string>
     <string name="notes_categories">Kategorien</string>
+    <string name="notes_selected_count">%1$d ausgewählt</string>
 
     <!-- Editor -->
     <string name="editor_title_label">Notiztitel</string>
@@ -36,6 +37,7 @@
     <string name="editor_favorite">Favorit</string>
     <string name="editor_note_not_found">Notiz nicht gefunden</string>
     <string name="editor_draft_restored">Ungespeicherter Entwurf wiederhergestellt</string>
+    <string name="editor_note_saved">Notiz gespeichert</string>
     <string name="checklist_add_item">Eintrag hinzufügen</string>
     <string name="checklist_item_hint">Listeneintrag</string>
     <string name="checklist_checked_header">Erledigt (%1$d)</string>
@@ -56,12 +58,16 @@
     <string name="action_save">Speichern</string>
     <string name="action_discard">Verwerfen</string>
     <string name="action_undo">Rückgängig</string>
+    <string name="action_clear_selection">Auswahl aufheben</string>
+    <string name="action_delete_selected">Ausgewählte löschen</string>
     <string name="confirm">Löschen</string>
     <string name="cancel">Abbrechen</string>
 
     <!-- Dialogs -->
     <string name="delete_note_title">Notiz löschen?</string>
     <string name="delete_note_message">Diese Notiz wird dauerhaft gelöscht.</string>
+    <string name="delete_notes_title">Ausgewählte Notizen löschen?</string>
+    <string name="delete_notes_message">%1$d ausgewählte Notizen werden dauerhaft gelöscht.</string>
 
     <string name="save_changes_title">Änderungen speichern?</string>
     <string name="save_changes_message">Du hast ungespeicherte Änderungen in dieser Notiz.</string>
