@@ -1,0 +1,3 @@
+- Interaktive Checklisten: Einträge direkt bearbeiten und abhaken, Listen per Tipp erstellen, zum Einrücken wischen und samt Unterpunkten per Ziehen sortieren.
+- Einklappbarer Bereich für Erledigtes, Kaskaden-Haken, Rückgängig, alle abwählen/löschen und neue Listen-Einstellungen.
+- Stabilere Synchronisierung, erhaltene Filter, vollständige 6-Sprachen-Übersetzung und kein falscher Speichern-Dialog mehr beim Verlassen.

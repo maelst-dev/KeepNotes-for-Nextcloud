@@ -1,0 +1,3 @@
+- Listes interactives : modifiez et cochez dans une même vue, créez une liste en un geste, glissez pour indenter et réorganisez par glisser-déposer avec sous-éléments.
+- Section repliable des éléments cochés avec bascule en cascade, tout décocher, supprimer les cochés, Annuler et nouveaux réglages.
+- Synchronisation plus fiable, filtres conservés, traductions complètes en 6 langues et correction des faux avis d'enregistrement à la sortie.

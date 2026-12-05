@@ -1,0 +1,3 @@
+- Listas interactivas: edita y marca elementos en una sola vista, crea listas con un toque, desliza para sangrar y arrastra para reordenar con subelementos.
+- Sección plegable de completados con marcado en cascada, desmarcar todo, eliminar completados, Deshacer y nuevos ajustes de listas.
+- Sincronización más estable, filtros de categoría/favoritos conservados, traducciones completas en 6 idiomas y corrección del aviso falso al salir.

@@ -1,0 +1,3 @@
+- Listas interativas: edite e marque itens na mesma tela, crie listas com um toque, deslize para recuar e arraste para reordenar com subitens.
+- Seção recolhível de concluídos com marcação em cascata, desmarcar tudo, excluir concluídos, Desfazer e novas configurações de listas.
+- Sincronização mais estável, filtros de categoria/favoritos preservados, traduções completas em 6 idiomas e correção do aviso falso ao sair.

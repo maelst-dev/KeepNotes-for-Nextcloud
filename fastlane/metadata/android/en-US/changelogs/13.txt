@@ -1,0 +1,3 @@
+- Interactive checklists: edit items and toggle checkboxes in one view, create lists in one tap, swipe to indent, and drag to reorder with sub-items.
+- Collapsible completed section with cascade toggle, uncheck all, delete checked, Undo, and new checklist settings.
+- Improved sync stability, preserved category/favorites filter, complete 6-language translations, and fixed false save prompts on exit.
