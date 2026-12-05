@@ -523,6 +523,151 @@ class EditorViewModelTest {
         assertFalse(reopened.hasChanges("Updated", "- [ ] One\n- [ ] Two", "List", true))
     }
 
+    @Test
+    fun `hasChanges returns false when only line endings differ (CRLF vs LF)`() = runTest {
+        val note = NoteEntity(
+            id = 8L,
+            serverId = 108L,
+            title = "Windows Note",
+            content = "Line 1\r\nLine 2\r\n- [ ] Task",
+            category = "Work",
+            favorite = false,
+            syncStatus = SyncStatus.SYNCED
+        )
+        fakeDao.notes[8L] = note
+
+        viewModel.loadNote(8L)
+        advanceUntilIdle()
+
+        assertFalse(
+            viewModel.hasChanges(
+                currentTitle = "Windows Note",
+                currentContent = "Line 1\nLine 2\n- [ ] Task",
+                currentCategory = "Work",
+                currentFavorite = false
+            )
+        )
+    }
+
+    @Test
+    fun `hasChanges returns false after syncBaselineContent for normalized checklist and true on real edit`() = runTest {
+        val note = NoteEntity(
+            id = 9L,
+            serverId = 109L,
+            title = "Shopping",
+            content = "* [ ] Milk\r\n- [x] Bread\r\n- [ ] ",
+            category = "",
+            favorite = false,
+            syncStatus = SyncStatus.SYNCED
+        )
+        fakeDao.notes[9L] = note
+
+        viewModel.loadNote(9L)
+        advanceUntilIdle()
+
+        val serializedInitial = "- [ ] Milk\n- [x] ~~Bread~~"
+        viewModel.syncBaselineContent(serializedInitial)
+
+        assertFalse(
+            viewModel.hasChanges(
+                currentTitle = "Shopping",
+                currentContent = serializedInitial,
+                currentCategory = "",
+                currentFavorite = false
+            )
+        )
+
+        val edited = "- [x] ~~Milk~~\n- [x] ~~Bread~~"
+        assertTrue(
+            viewModel.hasChanges(
+                currentTitle = "Shopping",
+                currentContent = edited,
+                currentCategory = "",
+                currentFavorite = false
+            )
+        )
+
+        assertFalse(
+            viewModel.hasChanges(
+                currentTitle = "Shopping",
+                currentContent = serializedInitial,
+                currentCategory = "",
+                currentFavorite = false
+            )
+        )
+    }
+
+    @Test
+    fun `loadNote ignores and clears stale draft that differs only by CRLF line endings`() = runTest {
+        val note = NoteEntity(
+            id = 10L,
+            serverId = 110L,
+            title = "Line Endings",
+            content = "A\r\nB",
+            category = "",
+            favorite = false,
+            syncStatus = SyncStatus.SYNCED
+        )
+        fakeDao.notes[10L] = note
+        fakeDraftStorage.saveDraft(
+            10L,
+            NoteDraft(
+                title = "Line Endings",
+                content = "A\nB",
+                category = "",
+                isFavorite = false
+            )
+        )
+
+        viewModel.loadNote(10L)
+        advanceUntilIdle()
+
+        assertFalse(viewModel.hasRestoredDraft.value)
+        assertFalse(fakeDraftStorage.hasDraft(10L))
+        assertFalse(
+            viewModel.hasChanges(
+                currentTitle = "Line Endings",
+                currentContent = "A\nB",
+                currentCategory = "",
+                currentFavorite = false
+            )
+        )
+    }
+
+    @Test
+    fun `autoSave and saveNote update baselineContent so previous pre-save normalization is no longer treated as clean`() = runTest(testDispatcher) {
+        val note = NoteEntity(
+            id = 11L,
+            serverId = 111L,
+            title = "Checklist",
+            content = "* [ ] Task",
+            category = "",
+            favorite = false,
+            syncStatus = SyncStatus.SYNCED
+        )
+        fakeDao.notes[11L] = note
+
+        viewModel.loadNote(11L)
+        advanceUntilIdle()
+
+        val oldBaseline = "- [ ] Task"
+        viewModel.syncBaselineContent(oldBaseline)
+        assertFalse(viewModel.hasChanges("Checklist", oldBaseline, "", false))
+
+        viewModel.autoSave("Checklist", "AutoSaved", "", false)
+        advanceUntilIdle()
+
+        assertFalse(viewModel.hasChanges("Checklist", "AutoSaved", "", false))
+        assertTrue(viewModel.hasChanges("Checklist", oldBaseline, "", false))
+
+        viewModel.saveNote("Checklist", "FinalSaved", "", false)
+        advanceUntilIdle()
+
+        assertFalse(viewModel.hasChanges("Checklist", "FinalSaved", "", false))
+        assertTrue(viewModel.hasChanges("Checklist", "AutoSaved", "", false))
+        assertTrue(viewModel.hasChanges("Checklist", oldBaseline, "", false))
+    }
+
     private class FakeDraftStorage : DraftStorage(null) {
         val drafts = mutableMapOf<String, NoteDraft>()
 

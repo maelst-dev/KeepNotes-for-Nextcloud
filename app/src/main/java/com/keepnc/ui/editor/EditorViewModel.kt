@@ -38,6 +38,7 @@ class EditorViewModel @Inject constructor(
     // Initial snapshot of the note when loaded — used to detect unsaved changes
     private var initialTitle: String = ""
     private var initialContent: String = ""
+    private var baselineContent: String = ""
     private var initialCategory: String = ""
     private var initialFavorite: Boolean = false
 
@@ -75,6 +76,7 @@ class EditorViewModel @Inject constructor(
             noteId = null
             initialTitle = ""
             initialContent = ""
+            baselineContent = ""
             initialCategory = ""
             initialFavorite = false
 
@@ -114,18 +116,27 @@ class EditorViewModel @Inject constructor(
 
                     initialTitle = note.title
                     initialContent = finalContent
+                    baselineContent = normalizeLineEndings(finalContent)
                     initialCategory = note.category
                     initialFavorite = note.favorite
 
                     val draft = draftStorage.getDraft(note.id)
-                    if (draft != null && (draft.title != note.title || draft.content != finalContent ||
-                                draft.category != note.category || draft.isFavorite != note.favorite)) {
-                        title.value = draft.title
+                    val draftDiffers = draft != null && (
+                        normalizeLineEndings(draft.title) != normalizeLineEndings(note.title) ||
+                            normalizeLineEndings(draft.content) != normalizeLineEndings(finalContent) ||
+                            draft.category != note.category ||
+                            draft.isFavorite != note.favorite
+                    )
+                    if (draftDiffers) {
+                        title.value = draft!!.title
                         content.value = draft.content
                         category.value = draft.category
                         isFavorite.value = draft.isFavorite
                         hasRestoredDraft.value = true
                     } else {
+                        if (draft != null) {
+                            draftStorage.clearDraft(note.id)
+                        }
                         title.value = note.title
                         content.value = finalContent
                         category.value = note.category
@@ -153,6 +164,16 @@ class EditorViewModel @Inject constructor(
         category.value = newCategory.trim()
     }
 
+    fun getBaselineContent(): String = baselineContent
+
+    /**
+     * Synchronizes [baselineContent] with the initial UI representation (after line-ending
+     * or checklist Markdown normalization) so exiting without user edits does not prompt.
+     */
+    fun syncBaselineContent(renderedContent: String) {
+        baselineContent = normalizeLineEndings(renderedContent)
+    }
+
     /**
      * Checks if current field values differ from the initially loaded note state.
      */
@@ -171,11 +192,18 @@ class EditorViewModel @Inject constructor(
         ) {
             return false
         }
-        return currentTitle != initialTitle ||
-                currentContent != initialContent ||
+        val normalizedCurrent = normalizeLineEndings(currentContent)
+        val normalizedInitial = normalizeLineEndings(initialContent)
+        val contentChanged = normalizedCurrent != normalizedInitial &&
+                normalizedCurrent != baselineContent
+        return normalizeLineEndings(currentTitle) != normalizeLineEndings(initialTitle) ||
+                contentChanged ||
                 currentCategory != initialCategory ||
                 currentFavorite != initialFavorite
     }
+
+    private fun normalizeLineEndings(text: String): String =
+        text.replace("\r\n", "\n").replace("\r", "\n")
 
     /**
      * Automatically saves current changes to local Room database and triggers server sync,
@@ -205,6 +233,7 @@ class EditorViewModel @Inject constructor(
                     }
                     initialTitle = titleText
                     initialContent = contentText
+                    baselineContent = normalizeLineEndings(contentText)
                     initialCategory = categoryText
                     initialFavorite = favorite
                     hasRestoredDraft.value = false
@@ -255,6 +284,7 @@ class EditorViewModel @Inject constructor(
         hasRestoredDraft.value = false
         title.value = initialTitle
         content.value = initialContent
+        baselineContent = normalizeLineEndings(initialContent)
         category.value = initialCategory
         isFavorite.value = initialFavorite
     }
@@ -292,6 +322,7 @@ class EditorViewModel @Inject constructor(
                     }
                     initialTitle = titleText
                     initialContent = contentText
+                    baselineContent = normalizeLineEndings(contentText)
                     initialCategory = categoryText
                     initialFavorite = favorite
                     hasRestoredDraft.value = false

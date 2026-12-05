@@ -83,8 +83,10 @@ class EditorFragment : Fragment() {
     private var isExitingEditor = false
     private var editorMode = EditorMode.TEXT_EDIT
     private var startAsList = false
+    private var wasRestoredFromSavedState = false
     private var restoredModeName: String? = null
     private var restoredSavedContent: String? = null
+    private var restoredBaselineContent: String? = null
 
     private lateinit var checklistAdapter: ChecklistAdapter
     private lateinit var checklistTouchHelper: ItemTouchHelper
@@ -101,8 +103,10 @@ class EditorFragment : Fragment() {
         _binding = FragmentEditorBinding.inflate(inflater, container, false)
         startAsList = arguments?.getBoolean("start_as_list", false) ?: false
         if (savedInstanceState != null) {
+            wasRestoredFromSavedState = true
             restoredModeName = savedInstanceState.getString(KEY_EDITOR_MODE)
             restoredSavedContent = savedInstanceState.getString(KEY_SAVED_CONTENT)
+            restoredBaselineContent = savedInstanceState.getString(KEY_BASELINE_CONTENT)
             editorMode = restoredModeName
                 ?.let { name -> runCatching { EditorMode.valueOf(name) }.getOrNull() }
                 ?: EditorMode.TEXT_EDIT
@@ -308,6 +312,8 @@ class EditorFragment : Fragment() {
                                     EditorMode.TEXT_PREVIEW -> applyMode(EditorMode.TEXT_PREVIEW)
                                     EditorMode.TEXT_EDIT -> Unit
                                 }
+                                viewModel.syncBaselineContent(getCurrentContent())
+                                requireActivity().invalidateOptionsMenu()
                             }
                             .show()
                     }
@@ -983,6 +989,15 @@ class EditorFragment : Fragment() {
 
                         setupTitleInToolbar()
                         applyMode(targetMode)
+
+                        val savedBaseline = restoredBaselineContent
+                        if (savedBaseline != null) {
+                            viewModel.syncBaselineContent(savedBaseline)
+                        } else if (!viewModel.hasRestoredDraft.value && !wasRestoredFromSavedState) {
+                            viewModel.syncBaselineContent(getCurrentContent())
+                        }
+                        restoredBaselineContent = null
+                        requireActivity().invalidateOptionsMenu()
                     }
                 }
             }
@@ -1016,6 +1031,11 @@ class EditorFragment : Fragment() {
 
     private fun handleExitAttempt() {
         checklistAutoSaveJob?.cancel()
+        if (!fieldsPopulated) {
+            isExitingEditor = true
+            findNavController().popBackStack()
+            return
+        }
         val currentTitle = binding.etTitle.text?.toString() ?: ""
         val currentContent = getCurrentContent()
         val currentCategory = viewModel.category.value
@@ -1101,6 +1121,9 @@ class EditorFragment : Fragment() {
         outState.putString(KEY_EDITOR_MODE, editorMode.name)
         outState.putString(KEY_SAVED_TITLE, binding.etTitle.text?.toString())
         outState.putString(KEY_SAVED_CONTENT, getCurrentContent())
+        if (fieldsPopulated) {
+            outState.putString(KEY_BASELINE_CONTENT, viewModel.getBaselineContent())
+        }
     }
 
     override fun onDestroyView() {
@@ -1113,5 +1136,6 @@ class EditorFragment : Fragment() {
         private const val KEY_EDITOR_MODE = "editor_mode"
         private const val KEY_SAVED_TITLE = "saved_title"
         private const val KEY_SAVED_CONTENT = "saved_content"
+        private const val KEY_BASELINE_CONTENT = "baseline_content"
     }
 }
