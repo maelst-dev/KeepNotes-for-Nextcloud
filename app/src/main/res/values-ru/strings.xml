@@ -159,4 +159,23 @@
     <string name="settings_section_about">О приложении</string>
     <string name="settings_app_version">Версия %1$s</string>
     <string name="settings_server_url">Подключённый сервер</string>
+
+    <!-- Acknowledgments -->
+    <string name="settings_acknowledgments_title">Благодарности</string>
+    <string name="settings_acknowledgments_desc">Люди, которые помогли улучшить KeepNotes</string>
+    <string name="acknowledgments_intro">Спасибо всем, кто сообщал об ошибках, предлагал идеи, помогал с диагностикой и тестировал KeepNotes для Nextcloud.</string>
+    <string name="acknowledgments_section_community">Сообщество</string>
+    <string name="acknowledgments_empty">Участники сообщества, давшие согласие на упоминание, появятся здесь.</string>
+    <string name="acknowledgments_role_bug_reports">Отчёты об ошибках</string>
+    <string name="acknowledgments_role_ideas">Идеи функций</string>
+    <string name="acknowledgments_role_testing">Тестирование</string>
+    <string name="acknowledgments_role_translations">Переводы</string>
+    <string name="acknowledgments_role_code">Код</string>
+    <string name="acknowledgments_section_contribute">Участие в проекте</string>
+    <string name="acknowledgments_report_issue_title">Сообщить об ошибке или предложить идею</string>
+    <string name="acknowledgments_report_issue_desc">Открыть GitHub Issues</string>
+    <string name="acknowledgments_source_code_title">Исходный код</string>
+    <string name="acknowledgments_source_code_desc">Открыть репозиторий на GitHub</string>
+    <string name="acknowledgments_open_profile_cd">Открыть профиль %1$s на GitHub</string>
+    <string name="acknowledgments_no_browser">Не найдено приложение браузера для открытия ссылки.</string>
 </resources>

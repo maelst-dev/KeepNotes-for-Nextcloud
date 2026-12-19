@@ -159,4 +159,23 @@
     <string name="settings_section_about">About</string>
     <string name="settings_app_version">Version %1$s</string>
     <string name="settings_server_url">Connected server</string>
+
+    <!-- Acknowledgments -->
+    <string name="settings_acknowledgments_title">Acknowledgments</string>
+    <string name="settings_acknowledgments_desc">People who helped improve KeepNotes</string>
+    <string name="acknowledgments_intro">Thank you to everyone who reported bugs, suggested features, helped diagnose issues, and tested KeepNotes for Nextcloud.</string>
+    <string name="acknowledgments_section_community">Community</string>
+    <string name="acknowledgments_empty">Community contributors who opt in to be listed will appear here.</string>
+    <string name="acknowledgments_role_bug_reports">Bug reports</string>
+    <string name="acknowledgments_role_ideas">Feature ideas</string>
+    <string name="acknowledgments_role_testing">Testing</string>
+    <string name="acknowledgments_role_translations">Translations</string>
+    <string name="acknowledgments_role_code">Code</string>
+    <string name="acknowledgments_section_contribute">Contribute</string>
+    <string name="acknowledgments_report_issue_title">Report a bug or suggest a feature</string>
+    <string name="acknowledgments_report_issue_desc">Open GitHub Issues</string>
+    <string name="acknowledgments_source_code_title">Source code</string>
+    <string name="acknowledgments_source_code_desc">View repository on GitHub</string>
+    <string name="acknowledgments_open_profile_cd">Open %1$s on GitHub</string>
+    <string name="acknowledgments_no_browser">No browser app found to open this link.</string>
 </resources>

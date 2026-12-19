@@ -9,6 +9,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.keepnc.R
 import com.keepnc.data.auth.BiometricAuthHelper
@@ -126,6 +127,13 @@ class SettingsFragment : Fragment() {
                         viewModel.setAppLockEnabled(false)
                     }
                 }
+            }
+        }
+
+        binding.rowAcknowledgments.setOnClickListener {
+            val navController = findNavController()
+            if (navController.currentDestination?.id == R.id.settingsFragment) {
+                navController.navigate(R.id.action_settingsFragment_to_acknowledgmentsFragment)
             }
         }
     }

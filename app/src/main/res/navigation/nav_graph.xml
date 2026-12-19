@@ -47,6 +47,21 @@
     <fragment
         android:id="@+id/settingsFragment"
         android:name="com.keepnc.ui.settings.SettingsFragment"
-        android:label="@string/settings_title" />
+        android:label="@string/settings_title">
+
+        <action
+            android:id="@+id/action_settingsFragment_to_acknowledgmentsFragment"
+            app:destination="@id/acknowledgmentsFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/acknowledgmentsFragment"
+        android:name="com.keepnc.ui.settings.AcknowledgmentsFragment"
+        android:label="@string/settings_acknowledgments_title" />
 
 </navigation>
