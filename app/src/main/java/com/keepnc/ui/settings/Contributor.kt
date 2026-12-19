@@ -36,10 +36,34 @@ object AcknowledgmentsData {
     const val REPO_URL = "https://github.com/maelst-dev/KeepNotes-for-Nextcloud"
     const val ISSUES_URL = "https://github.com/maelst-dev/KeepNotes-for-Nextcloud/issues"
 
-    val contributors: List<Contributor> = emptyList()
-    // Example entry once a contributor opts in:
-    // Contributor(
-    //     githubUsername = "example-user",
-    //     roles = listOf(ContributionRole.BUG_REPORTS, ContributionRole.TESTING)
-    // )
+    val contributors: List<Contributor> = listOf(
+        Contributor(
+            githubUsername = "dasdirksche",
+            roles = listOf(ContributionRole.BUG_REPORTS, ContributionRole.TESTING)
+        ),
+        Contributor(
+            githubUsername = "davidpwhelan",
+            roles = listOf(ContributionRole.BUG_REPORTS)
+        ),
+        Contributor(
+            githubUsername = "davidvanwijk",
+            roles = listOf(ContributionRole.BUG_REPORTS)
+        ),
+        Contributor(
+            githubUsername = "flaevers",
+            roles = listOf(
+                ContributionRole.FEATURE_IDEAS,
+                ContributionRole.BUG_REPORTS,
+                ContributionRole.TESTING
+            )
+        ),
+        Contributor(
+            githubUsername = "fyjet",
+            roles = listOf(ContributionRole.FEATURE_IDEAS, ContributionRole.TESTING)
+        ),
+        Contributor(
+            githubUsername = "grrosminet",
+            roles = listOf(ContributionRole.BUG_REPORTS, ContributionRole.FEATURE_IDEAS)
+        )
+    )
 }
