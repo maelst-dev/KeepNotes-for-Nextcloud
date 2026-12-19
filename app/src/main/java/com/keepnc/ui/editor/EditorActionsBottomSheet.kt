@@ -27,6 +27,7 @@ class EditorActionsBottomSheet : BottomSheetDialogFragment() {
     var onUncheckAllClickListener: (() -> Unit)? = null
     var onDeleteCheckedClickListener: (() -> Unit)? = null
     var onCategoryClickListener: (() -> Unit)? = null
+    var onDuplicateClickListener: (() -> Unit)? = null
     var onShareInNextcloudClickListener: (() -> Unit)? = null
     var onDeleteClickListener: (() -> Unit)? = null
 
@@ -45,6 +46,7 @@ class EditorActionsBottomSheet : BottomSheetDialogFragment() {
         val isChecklistMode = arguments?.getBoolean(ARG_IS_CHECKLIST_MODE) ?: false
         val isFullChecklist = arguments?.getBoolean(ARG_IS_FULL_CHECKLIST) ?: false
         val hasCheckedItems = arguments?.getBoolean(ARG_HAS_CHECKED_ITEMS) ?: false
+        val canDuplicate = arguments?.getBoolean(ARG_CAN_DUPLICATE) ?: true
         val showShareInNextcloud = arguments?.getBoolean(ARG_SHOW_SHARE_IN_NEXTCLOUD) ?: false
 
         binding.tvToggleCheckboxes.text = getString(
@@ -60,6 +62,8 @@ class EditorActionsBottomSheet : BottomSheetDialogFragment() {
             if (isChecklistMode && hasCheckedItems) View.VISIBLE else View.GONE
         binding.actionDeleteChecked.visibility =
             if (isChecklistMode && hasCheckedItems) View.VISIBLE else View.GONE
+        binding.actionDuplicate.visibility =
+            if (canDuplicate) View.VISIBLE else View.GONE
         binding.actionShareNextcloud.visibility =
             if (showShareInNextcloud) View.VISIBLE else View.GONE
 
@@ -88,6 +92,11 @@ class EditorActionsBottomSheet : BottomSheetDialogFragment() {
             onCategoryClickListener?.invoke()
         }
 
+        binding.actionDuplicate.setOnClickListener {
+            dismiss()
+            onDuplicateClickListener?.invoke()
+        }
+
         binding.actionShareNextcloud.setOnClickListener {
             dismiss()
             onShareInNextcloudClickListener?.invoke()
@@ -109,12 +118,14 @@ class EditorActionsBottomSheet : BottomSheetDialogFragment() {
         private const val ARG_IS_CHECKLIST_MODE = "is_checklist_mode"
         private const val ARG_IS_FULL_CHECKLIST = "is_full_checklist"
         private const val ARG_HAS_CHECKED_ITEMS = "has_checked_items"
+        private const val ARG_CAN_DUPLICATE = "can_duplicate"
         private const val ARG_SHOW_SHARE_IN_NEXTCLOUD = "show_share_in_nextcloud"
 
         fun newInstance(
             isChecklistMode: Boolean,
             isFullChecklist: Boolean,
             hasCheckedItems: Boolean,
+            canDuplicate: Boolean = true,
             showShareInNextcloud: Boolean = false
         ): EditorActionsBottomSheet {
             return EditorActionsBottomSheet().apply {
@@ -122,6 +133,7 @@ class EditorActionsBottomSheet : BottomSheetDialogFragment() {
                     ARG_IS_CHECKLIST_MODE to isChecklistMode,
                     ARG_IS_FULL_CHECKLIST to isFullChecklist,
                     ARG_HAS_CHECKED_ITEMS to hasCheckedItems,
+                    ARG_CAN_DUPLICATE to canDuplicate,
                     ARG_SHOW_SHARE_IN_NEXTCLOUD to showShareInNextcloud
                 )
             }

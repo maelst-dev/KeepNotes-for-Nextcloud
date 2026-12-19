@@ -6,9 +6,12 @@ import com.keepnc.data.local.DraftStorage
 import com.keepnc.data.local.NoteDraft
 import com.keepnc.data.repository.NotesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -54,6 +57,10 @@ class EditorViewModel @Inject constructor(
     private val _savedSnapshotVersion = MutableStateFlow(0)
     /** Increments whenever an in-place save updates the baseline snapshot. */
     val savedSnapshotVersion: StateFlow<Int> = _savedSnapshotVersion.asStateFlow()
+
+    private val _noteDuplicated = MutableSharedFlow<Long>(extraBufferCapacity = 1)
+    /** Emits the new duplicate note's local ID after duplicating the current note. */
+    val noteDuplicated: SharedFlow<Long> = _noteDuplicated.asSharedFlow()
 
     /** Live list of all distinct categories in the database. */
     val allCategories: StateFlow<List<String>> = repository.getCategories()
@@ -337,6 +344,70 @@ class EditorViewModel @Inject constructor(
                     draftStorage.clearDraft(noteId)
                     draftStorage.clearDraft(null)
                     _uiState.value = EditorUiState.Saved
+                }
+            }
+        }
+    }
+
+    /**
+     * Saves the original note if it is new or has unsaved changes, creates a duplicate
+     * with [copySuffix] (or [fallbackTitle] when the title is blank) and `favorite = false`,
+     * keeps the editor on the original note, and triggers background sync.
+     */
+    fun duplicateCurrentNote(
+        titleText: String,
+        contentText: String,
+        categoryText: String,
+        favorite: Boolean,
+        copySuffix: String,
+        fallbackTitle: String
+    ) {
+        if (titleText.isBlank() && contentText.isBlank()) {
+            return
+        }
+
+        viewModelScope.launch {
+            saveMutex.withLock {
+                try {
+                    val currentId = noteId
+                    if (currentId == null || hasChanges(titleText, contentText, categoryText, favorite)) {
+                        val savedId = if (currentId == null) {
+                            val newId = repository.createNote(titleText, contentText, categoryText, favorite)
+                            noteId = newId
+                            newId
+                        } else {
+                            repository.updateNote(currentId, titleText, contentText, categoryText, favorite)
+                            currentId
+                        }
+                        initialTitle = titleText
+                        initialContent = contentText
+                        baselineContent = normalizeLineEndings(contentText)
+                        initialCategory = categoryText
+                        initialFavorite = favorite
+                        hasRestoredDraft.value = false
+
+                        draftStorage.clearDraft(currentId)
+                        draftStorage.clearDraft(savedId)
+                        draftStorage.clearDraft(null)
+                        _savedSnapshotVersion.value += 1
+                    }
+
+                    val duplicateTitle = NotesRepository.buildDuplicateTitle(
+                        originalTitle = titleText,
+                        copySuffix = copySuffix,
+                        fallbackTitle = fallbackTitle
+                    )
+                    val duplicateId = repository.createNote(
+                        title = duplicateTitle,
+                        content = contentText,
+                        category = categoryText,
+                        favorite = false
+                    )
+
+                    repository.triggerBackgroundSync()
+                    _noteDuplicated.emit(duplicateId)
+                } catch (_: Exception) {
+                    // Preserve editor state on unexpected storage errors
                 }
             }
         }

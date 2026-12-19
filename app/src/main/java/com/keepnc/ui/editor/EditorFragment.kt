@@ -139,6 +139,7 @@ class EditorFragment : Fragment() {
         observeCategory()
         observeFavorite()
         observeDraftRestored()
+        observeNoteDuplicated()
         observeFieldsOnce()
         setupChangeTracking()
         setupBackHandler()
@@ -325,16 +326,29 @@ class EditorFragment : Fragment() {
         }
     }
 
+    private fun observeNoteDuplicated() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.noteDuplicated.collect {
+                    Snackbar.make(binding.root, R.string.note_duplicated, Snackbar.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
     private fun showActionsBottomSheet() {
         val isChecklistMode = editorMode == EditorMode.CHECKLIST
+        val currentTitle = binding.etTitle.text?.toString() ?: ""
         val currentContent = getCurrentContent()
         val isFullChecklist = isChecklistMode || ChecklistParser.isPureChecklist(currentContent)
         val hasCheckedItems = if (isChecklistMode) checklistAdapter.hasCheckedItems() else false
+        val canDuplicate = currentTitle.isNotBlank() || currentContent.isNotBlank()
 
         val sheet = EditorActionsBottomSheet.newInstance(
             isChecklistMode = isChecklistMode,
             isFullChecklist = isFullChecklist,
             hasCheckedItems = hasCheckedItems,
+            canDuplicate = canDuplicate,
             showShareInNextcloud = settingsStorage.isShowShareInNextcloud()
         )
         sheet.onToggleCheckboxesListener = {
@@ -364,6 +378,9 @@ class EditorFragment : Fragment() {
                 .newInstance(viewModel.category.value)
                 .show(childFragmentManager, CategoryPickerBottomSheet.TAG)
         }
+        sheet.onDuplicateClickListener = {
+            confirmDuplicateCurrentNote()
+        }
         sheet.onShareInNextcloudClickListener = {
             openNoteSharingInBrowser()
         }
@@ -371,6 +388,51 @@ class EditorFragment : Fragment() {
             showDeleteConfirmationDialog()
         }
         sheet.show(childFragmentManager, EditorActionsBottomSheet.TAG)
+    }
+
+    private fun confirmDuplicateCurrentNote() {
+        val currentTitle = binding.etTitle.text?.toString() ?: ""
+        val currentContent = getCurrentContent()
+        if (currentTitle.isBlank() && currentContent.isBlank()) return
+
+        if (settingsStorage.isConfirmDuplicateNote()) {
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.duplicate_note_title)
+                .setMessage(R.string.duplicate_note_message)
+                .setPositiveButton(R.string.action_duplicate) { _, _ ->
+                    duplicateCurrentNote()
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        } else {
+            duplicateCurrentNote()
+        }
+    }
+
+    private fun duplicateCurrentNote() {
+        checklistAutoSaveJob?.cancel()
+        val currentTitle = binding.etTitle.text?.toString() ?: ""
+        val currentContent = if (editorMode == EditorMode.CHECKLIST) {
+            getCurrentContent()
+        } else {
+            val rawContent = binding.etContent.text?.toString() ?: ""
+            val cleaned = cleanEmptyTaskLines(rawContent)
+            if (cleaned != rawContent) {
+                binding.etContent.setText(cleaned)
+                binding.etContent.setSelection(cleaned.length)
+            }
+            cleaned
+        }
+        if (currentTitle.isBlank() && currentContent.isBlank()) return
+
+        viewModel.duplicateCurrentNote(
+            titleText = currentTitle,
+            contentText = currentContent,
+            categoryText = viewModel.category.value,
+            favorite = viewModel.isFavorite.value,
+            copySuffix = getString(R.string.duplicate_note_title_suffix),
+            fallbackTitle = getString(R.string.duplicate_note_untitled_title)
+        )
     }
 
     private fun openNoteSharingInBrowser() {

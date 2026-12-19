@@ -52,6 +52,11 @@ open class SettingsStorage {
     }
     open val confirmDeleteNote: StateFlow<Boolean> by lazy { _confirmDeleteNote.asStateFlow() }
 
+    private val _confirmDuplicateNote: MutableStateFlow<Boolean> by lazy {
+        MutableStateFlow(prefs.getBoolean(KEY_CONFIRM_DUPLICATE_NOTE, DEFAULT_CONFIRM_DUPLICATE_NOTE))
+    }
+    open val confirmDuplicateNote: StateFlow<Boolean> by lazy { _confirmDuplicateNote.asStateFlow() }
+
     private val _editorFontSize: MutableStateFlow<FontSizePreset> by lazy {
         val key = prefs.getString(KEY_EDITOR_FONT_SIZE, FontSizePreset.DEFAULT.key)
         MutableStateFlow(FontSizePreset.fromKey(key))
@@ -115,6 +120,14 @@ open class SettingsStorage {
     open fun setConfirmDeleteNote(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_CONFIRM_DELETE_NOTE, enabled).apply()
         _confirmDeleteNote.value = enabled
+    }
+
+    open fun isConfirmDuplicateNote(): Boolean =
+        prefs.getBoolean(KEY_CONFIRM_DUPLICATE_NOTE, DEFAULT_CONFIRM_DUPLICATE_NOTE)
+
+    open fun setConfirmDuplicateNote(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_CONFIRM_DUPLICATE_NOTE, enabled).apply()
+        _confirmDuplicateNote.value = enabled
     }
 
     open fun getEditorFontSize(): FontSizePreset =
@@ -193,6 +206,7 @@ open class SettingsStorage {
         const val PREFS_NAME = "keepnc_user_settings"
         const val KEY_CONFIRM_SAVE_ON_EXIT = "confirm_save_on_exit"
         const val KEY_CONFIRM_DELETE_NOTE = "confirm_delete_note"
+        const val KEY_CONFIRM_DUPLICATE_NOTE = "confirm_duplicate_note"
         const val KEY_EDITOR_FONT_SIZE = "editor_font_size"
         const val KEY_CARD_FONT_SIZE = "card_font_size"
         const val KEY_APP_LOCK_ENABLED = "app_lock_enabled"
@@ -203,6 +217,7 @@ open class SettingsStorage {
         const val KEY_NOTES_PATH = "server_notes_path"
         const val DEFAULT_CONFIRM_SAVE_ON_EXIT = true
         const val DEFAULT_CONFIRM_DELETE_NOTE = true
+        const val DEFAULT_CONFIRM_DUPLICATE_NOTE = true
         const val DEFAULT_APP_LOCK_ENABLED = false
         const val DEFAULT_MOVE_CHECKED_TO_BOTTOM = true
         const val DEFAULT_STRIKETHROUGH_CHECKED_IN_MARKDOWN = true

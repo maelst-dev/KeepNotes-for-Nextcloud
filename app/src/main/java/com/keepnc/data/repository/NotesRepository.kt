@@ -152,6 +152,31 @@ class NotesRepository @Inject constructor(
         }
     }
 
+    /**
+     * Creates a local duplicate of the note with [sourceNoteId] using [copySuffix]
+     * (or [fallbackTitle] if the original title is blank). Always resets [NoteEntity.favorite]
+     * to `false`, leaves `serverId = null`, and marks the copy as [SyncStatus.DIRTY].
+     *
+     * Returns the new local database ID, or `null` if the source note is missing or blank.
+     */
+    suspend fun duplicateNote(
+        sourceNoteId: Long,
+        copySuffix: String,
+        fallbackTitle: String
+    ): Long? = withContext(ioDispatcher) {
+        val existing = noteDao.getNoteById(sourceNoteId) ?: return@withContext null
+        if (existing.title.isBlank() && existing.content.isBlank()) {
+            return@withContext null
+        }
+        val duplicateTitle = buildDuplicateTitle(existing.title, copySuffix, fallbackTitle)
+        createNote(
+            title = duplicateTitle,
+            content = existing.content,
+            category = existing.category,
+            favorite = false
+        )
+    }
+
     // -----------------------------------------------------------------------
     // Sync — called by ViewModel and SyncWorker
     // -----------------------------------------------------------------------
@@ -446,6 +471,17 @@ class NotesRepository @Inject constructor(
         } else {
             dto.modified > local.modified
         }
+
+    companion object {
+        fun buildDuplicateTitle(
+            originalTitle: String,
+            copySuffix: String,
+            fallbackTitle: String
+        ): String {
+            val trimmed = originalTitle.trim()
+            return if (trimmed.isNotEmpty()) "$trimmed ($copySuffix)" else fallbackTitle
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------

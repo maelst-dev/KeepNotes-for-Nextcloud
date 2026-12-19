@@ -18,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -706,6 +707,142 @@ class EditorViewModelTest {
             "https://cloud.example.com/apps/files/files/77?dir=%2FNotes%2FTeam&editing=false&opendetails=true",
             editorVm.getShareInNextcloudUrl()
         )
+    }
+
+    @Test
+    fun `duplicateCurrentNote saves unsaved edits on existing note, creates copy, and keeps editor on original`() = runTest(testDispatcher) {
+        fakeDao.notes[1L] = NoteEntity(
+            id = 1L,
+            serverId = 101L,
+            title = "Original",
+            content = "Old text",
+            category = "Personal",
+            favorite = true,
+            syncStatus = SyncStatus.SYNCED
+        )
+        fakeDraftStorage.saveDraft(
+            1L,
+            NoteDraft("Edited", "New text", "Work", isFavorite = true)
+        )
+        fakeApi.syncGate = CompletableDeferred()
+
+        var emittedDuplicateId: Long? = null
+        val collectJob = launch {
+            viewModel.noteDuplicated.collect { emittedDuplicateId = it }
+        }
+
+        viewModel.loadNote(1L)
+        advanceUntilIdle()
+        assertTrue(viewModel.hasRestoredDraft.value)
+
+        viewModel.duplicateCurrentNote(
+            titleText = "Edited",
+            contentText = "New text",
+            categoryText = "Work",
+            favorite = true,
+            copySuffix = "copy",
+            fallbackTitle = "Note (copy)"
+        )
+        runCurrent()
+
+        // Original was saved and draft cleared
+        val original = fakeDao.notes[1L]!!
+        assertEquals("Edited", original.title)
+        assertEquals("New text", original.content)
+        assertEquals("Work", original.category)
+        assertTrue(original.favorite)
+        assertFalse(fakeDraftStorage.hasDraft(1L))
+        assertFalse(viewModel.hasRestoredDraft.value)
+        assertFalse(viewModel.hasChanges("Edited", "New text", "Work", true))
+
+        // Duplicate created with suffix and favorite reset
+        assertEquals(2, fakeDao.notes.size)
+        val duplicateId = emittedDuplicateId
+        assertTrue(duplicateId != null && duplicateId != 1L)
+        val copy = fakeDao.notes[duplicateId]!!
+        assertEquals("Edited (copy)", copy.title)
+        assertEquals("New text", copy.content)
+        assertEquals("Work", copy.category)
+        assertFalse(copy.favorite)
+        assertNull(copy.serverId)
+        assertEquals(SyncStatus.DIRTY, copy.syncStatus)
+
+        // Editor stays in Editing state on the original note
+        assertEquals(EditorUiState.Editing, viewModel.uiState.value)
+
+        // Further save updates original (id=1), not the copy
+        viewModel.saveNote("Edited Again", "New text", "Work", true)
+        runCurrent()
+        assertEquals("Edited Again", fakeDao.notes[1L]!!.title)
+        assertEquals("Edited (copy)", fakeDao.notes[duplicateId]!!.title)
+
+        fakeApi.syncGate?.complete(Unit)
+        advanceUntilIdle()
+        collectJob.cancel()
+    }
+
+    @Test
+    fun `duplicateCurrentNote on new note saves original first and creates duplicate`() = runTest(testDispatcher) {
+        fakeApi.syncGate = CompletableDeferred()
+        var emittedDuplicateId: Long? = null
+        val collectJob = launch {
+            viewModel.noteDuplicated.collect { emittedDuplicateId = it }
+        }
+
+        viewModel.loadNote(null)
+        viewModel.duplicateCurrentNote(
+            titleText = "",
+            contentText = "Body only",
+            categoryText = "Ideas",
+            favorite = true,
+            copySuffix = "copy",
+            fallbackTitle = "Note (copy)"
+        )
+        runCurrent()
+
+        assertEquals(2, fakeDao.notes.size)
+        val duplicateId = emittedDuplicateId!!
+        val original = fakeDao.notes.values.first { it.id != duplicateId }
+        val copy = fakeDao.notes[duplicateId]!!
+
+        assertEquals("", original.title)
+        assertEquals("Body only", original.content)
+        assertTrue(original.favorite)
+
+        assertEquals("Note (copy)", copy.title)
+        assertEquals("Body only", copy.content)
+        assertEquals("Ideas", copy.category)
+        assertFalse(copy.favorite)
+        assertNull(copy.serverId)
+        assertEquals(SyncStatus.DIRTY, copy.syncStatus)
+        assertEquals(EditorUiState.Editing, viewModel.uiState.value)
+
+        fakeApi.syncGate?.complete(Unit)
+        advanceUntilIdle()
+        collectJob.cancel()
+    }
+
+    @Test
+    fun `duplicateCurrentNote ignores completely blank note`() = runTest(testDispatcher) {
+        var emittedCount = 0
+        val collectJob = launch {
+            viewModel.noteDuplicated.collect { emittedCount++ }
+        }
+
+        viewModel.loadNote(null)
+        viewModel.duplicateCurrentNote(
+            titleText = "  ",
+            contentText = "\n",
+            categoryText = "Work",
+            favorite = true,
+            copySuffix = "copy",
+            fallbackTitle = "Note (copy)"
+        )
+        advanceUntilIdle()
+
+        assertTrue(fakeDao.notes.isEmpty())
+        assertEquals(0, emittedCount)
+        collectJob.cancel()
     }
 
     private class FakeDraftStorage : DraftStorage(null) {

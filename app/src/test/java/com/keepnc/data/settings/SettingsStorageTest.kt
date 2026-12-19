@@ -192,6 +192,22 @@ class SettingsStorageTest {
         assertFalse(fakePrefs.getBoolean(SettingsStorage.KEY_SHOW_SHARE_IN_NEXTCLOUD, true))
     }
 
+    @Test
+    fun `confirmDuplicateNote defaults to true and updates preference and stateflow`() {
+        assertTrue(storage.isConfirmDuplicateNote())
+        assertTrue(storage.confirmDuplicateNote.value)
+
+        storage.setConfirmDuplicateNote(false)
+        assertFalse(storage.isConfirmDuplicateNote())
+        assertFalse(storage.confirmDuplicateNote.value)
+        assertFalse(fakePrefs.getBoolean(SettingsStorage.KEY_CONFIRM_DUPLICATE_NOTE, true))
+
+        storage.setConfirmDuplicateNote(true)
+        assertTrue(storage.isConfirmDuplicateNote())
+        assertTrue(storage.confirmDuplicateNote.value)
+        assertTrue(fakePrefs.getBoolean(SettingsStorage.KEY_CONFIRM_DUPLICATE_NOTE, false))
+    }
+
     private class FakeSharedPreferences : SharedPreferences {
         private val values = mutableMapOf<String, Any?>()
 

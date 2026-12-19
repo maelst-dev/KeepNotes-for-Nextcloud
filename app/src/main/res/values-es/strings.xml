@@ -60,6 +60,8 @@
     <string name="action_undo">Deshacer</string>
     <string name="action_clear_selection">Borrar selección</string>
     <string name="action_delete_selected">Eliminar seleccionadas</string>
+    <string name="action_duplicate">Duplicar</string>
+    <string name="action_duplicate_selected">Duplicar seleccionada</string>
     <string name="confirm">Eliminar</string>
     <string name="cancel">Cancelar</string>
 
@@ -68,6 +70,12 @@
     <string name="delete_note_message">Esta nota se eliminará permanentemente.</string>
     <string name="delete_notes_title">¿Eliminar notas seleccionadas?</string>
     <string name="delete_notes_message">Las %1$d notas seleccionadas se eliminarán permanentemente.</string>
+
+    <string name="duplicate_note_title">¿Duplicar nota?</string>
+    <string name="duplicate_note_message">Se creará una copia de esta nota.</string>
+    <string name="duplicate_note_title_suffix">copia</string>
+    <string name="duplicate_note_untitled_title">Nota (copia)</string>
+    <string name="note_duplicated">Nota duplicada</string>
 
     <string name="save_changes_title">¿Guardar cambios?</string>
     <string name="save_changes_message">Tienes cambios sin guardar en esta nota.</string>
@@ -94,6 +102,7 @@
     <string name="editor_action_uncheck_all">Desmarcar todo</string>
     <string name="editor_action_delete_checked">Eliminar completados</string>
     <string name="editor_action_category">Categoría</string>
+    <string name="editor_action_duplicate_note">Duplicar</string>
     <string name="editor_action_share_nextcloud">Compartir en Nextcloud</string>
     <string name="editor_action_delete_note">Eliminar nota</string>
     <string name="editor_share_unsynced">Guarda y sincroniza esta nota primero para compartirla en Nextcloud.</string>
@@ -114,6 +123,8 @@
     <string name="settings_confirm_save_desc">Preguntar si se guardan los cambios al salir del editor. Si se desactiva, los cambios se guardan automáticamente.</string>
     <string name="settings_confirm_delete_title">Confirmar al eliminar</string>
     <string name="settings_confirm_delete_desc">Pedir confirmación antes de eliminar una nota.</string>
+    <string name="settings_confirm_duplicate_title">Confirmar al duplicar</string>
+    <string name="settings_confirm_duplicate_desc">Pedir confirmación antes de duplicar una nota.</string>
     <string name="settings_move_checked_title">Mover completados al final</string>
     <string name="settings_move_checked_desc">Mover automáticamente los elementos marcados a la sección inferior.</string>
     <string name="settings_strikethrough_checked_title">Tachar completados en Markdown</string>

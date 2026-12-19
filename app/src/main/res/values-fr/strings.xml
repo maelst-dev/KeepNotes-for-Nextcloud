@@ -60,6 +60,8 @@
     <string name="action_undo">Annuler</string>
     <string name="action_clear_selection">Effacer la sélection</string>
     <string name="action_delete_selected">Supprimer la sélection</string>
+    <string name="action_duplicate">Dupliquer</string>
+    <string name="action_duplicate_selected">Dupliquer la sélection</string>
     <string name="confirm">Supprimer</string>
     <string name="cancel">Annuler</string>
 
@@ -68,6 +70,12 @@
     <string name="delete_note_message">Cette note sera définitivement supprimée.</string>
     <string name="delete_notes_title">Supprimer les notes sélectionnées ?</string>
     <string name="delete_notes_message">Les %1$d notes sélectionnées seront définitivement supprimées.</string>
+
+    <string name="duplicate_note_title">Dupliquer la note ?</string>
+    <string name="duplicate_note_message">Une copie de cette note sera créée.</string>
+    <string name="duplicate_note_title_suffix">copie</string>
+    <string name="duplicate_note_untitled_title">Note (copie)</string>
+    <string name="note_duplicated">Note dupliquée</string>
 
     <string name="save_changes_title">Enregistrer les modifications ?</string>
     <string name="save_changes_message">Vous avez des modifications non enregistrées dans cette note.</string>
@@ -94,6 +102,7 @@
     <string name="editor_action_uncheck_all">Tout décocher</string>
     <string name="editor_action_delete_checked">Supprimer les cochés</string>
     <string name="editor_action_category">Catégorie</string>
+    <string name="editor_action_duplicate_note">Dupliquer</string>
     <string name="editor_action_share_nextcloud">Partager dans Nextcloud</string>
     <string name="editor_action_delete_note">Supprimer la note</string>
     <string name="editor_share_unsynced">Enregistrez et synchronisez d\'abord cette note pour la partager dans Nextcloud.</string>
@@ -114,6 +123,8 @@
     <string name="settings_confirm_save_desc">Demander confirmation lors de la sortie de l\'éditeur. Si désactivé, les modifications sont enregistrées automatiquement.</string>
     <string name="settings_confirm_delete_title">Confirmation de suppression</string>
     <string name="settings_confirm_delete_desc">Demander confirmation avant de supprimer une note.</string>
+    <string name="settings_confirm_duplicate_title">Confirmation de duplication</string>
+    <string name="settings_confirm_duplicate_desc">Demander confirmation avant de dupliquer une note.</string>
     <string name="settings_move_checked_title">Déplacer les éléments cochés en bas</string>
     <string name="settings_move_checked_desc">Déplacer automatiquement les éléments cochés vers la section inférieure.</string>
     <string name="settings_strikethrough_checked_title">Barrer les éléments cochés en Markdown</string>

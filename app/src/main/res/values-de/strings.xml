@@ -60,6 +60,8 @@
     <string name="action_undo">Rückgängig</string>
     <string name="action_clear_selection">Auswahl aufheben</string>
     <string name="action_delete_selected">Ausgewählte löschen</string>
+    <string name="action_duplicate">Duplizieren</string>
+    <string name="action_duplicate_selected">Ausgewählte duplizieren</string>
     <string name="confirm">Löschen</string>
     <string name="cancel">Abbrechen</string>
 
@@ -68,6 +70,12 @@
     <string name="delete_note_message">Diese Notiz wird dauerhaft gelöscht.</string>
     <string name="delete_notes_title">Ausgewählte Notizen löschen?</string>
     <string name="delete_notes_message">%1$d ausgewählte Notizen werden dauerhaft gelöscht.</string>
+
+    <string name="duplicate_note_title">Notiz duplizieren?</string>
+    <string name="duplicate_note_message">Es wird eine Kopie dieser Notiz erstellt.</string>
+    <string name="duplicate_note_title_suffix">Kopie</string>
+    <string name="duplicate_note_untitled_title">Notiz (Kopie)</string>
+    <string name="note_duplicated">Notiz dupliziert</string>
 
     <string name="save_changes_title">Änderungen speichern?</string>
     <string name="save_changes_message">Du hast ungespeicherte Änderungen in dieser Notiz.</string>
@@ -94,6 +102,7 @@
     <string name="editor_action_uncheck_all">Alle abwählen</string>
     <string name="editor_action_delete_checked">Erledigte löschen</string>
     <string name="editor_action_category">Kategorie</string>
+    <string name="editor_action_duplicate_note">Duplizieren</string>
     <string name="editor_action_share_nextcloud">In Nextcloud teilen</string>
     <string name="editor_action_delete_note">Notiz löschen</string>
     <string name="editor_share_unsynced">Speichere und synchronisiere diese Notiz zuerst, um sie in Nextcloud zu teilen.</string>
@@ -114,6 +123,8 @@
     <string name="settings_confirm_save_desc">Beim Verlassen des Editors nach dem Speichern fragen. Wenn deaktiviert, werden Änderungen automatisch gespeichert.</string>
     <string name="settings_confirm_delete_title">Löschen bestätigen</string>
     <string name="settings_confirm_delete_desc">Vor dem Löschen einer Notiz um Bestätigung bitten.</string>
+    <string name="settings_confirm_duplicate_title">Duplizieren bestätigen</string>
+    <string name="settings_confirm_duplicate_desc">Vor dem Duplizieren einer Notiz um Bestätigung bitten.</string>
     <string name="settings_move_checked_title">Erledigte nach unten verschieben</string>
     <string name="settings_move_checked_desc">Abgehakte Einträge automatisch in den unteren Bereich verschieben.</string>
     <string name="settings_strikethrough_checked_title">Erledigte in Markdown durchstreichen</string>

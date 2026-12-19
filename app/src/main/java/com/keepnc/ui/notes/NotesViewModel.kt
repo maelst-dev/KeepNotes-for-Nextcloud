@@ -41,6 +41,9 @@ class NotesViewModel @Inject constructor(
     private val _syncError = MutableSharedFlow<String>()
     val syncError: SharedFlow<String> = _syncError.asSharedFlow()
 
+    private val _noteDuplicated = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val noteDuplicated: SharedFlow<Unit> = _noteDuplicated.asSharedFlow()
+
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<NotesUiState> = _filter
         .flatMapLatest { filter ->
@@ -131,6 +134,27 @@ class NotesViewModel @Inject constructor(
                 repository.deleteNote(id)
             }
             syncNotes()
+        }
+    }
+
+    /**
+     * Duplicates the single currently selected note with [copySuffix] (or [fallbackTitle]
+     * if the original title is blank), clears selection, triggers background sync, and emits
+     * [noteDuplicated] on success. Does nothing if 0 or more than 1 notes are selected.
+     */
+    fun duplicateSelectedNote(copySuffix: String, fallbackTitle: String) {
+        val selectedId = _selectedNoteIds.value.singleOrNull() ?: return
+        _selectedNoteIds.value = emptySet()
+        viewModelScope.launch {
+            val duplicatedId = repository.duplicateNote(
+                sourceNoteId = selectedId,
+                copySuffix = copySuffix,
+                fallbackTitle = fallbackTitle
+            )
+            if (duplicatedId != null) {
+                repository.triggerBackgroundSync()
+                _noteDuplicated.emit(Unit)
+            }
         }
     }
 

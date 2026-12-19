@@ -99,6 +99,7 @@ class NotesFragment : Fragment() {
         observeUiState()
         observeSelectionState()
         observeSyncState()
+        observeDuplicateEvents()
         observeCardFontSize()
         setupSearchDebounce()
         setupMenu()
@@ -211,6 +212,16 @@ class NotesFragment : Fragment() {
         }
     }
 
+    private fun observeDuplicateEvents() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.noteDuplicated.collect {
+                    Snackbar.make(binding.root, R.string.note_duplicated, Snackbar.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
     private fun observeCardFontSize() {
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -258,13 +269,24 @@ class NotesFragment : Fragment() {
             }
 
             override fun onPrepareMenu(menu: Menu) {
-                val isSelectionMode = viewModel.selectedNoteIds.value.isNotEmpty()
+                val selectedIds = viewModel.selectedNoteIds.value
+                val isSelectionMode = selectedIds.isNotEmpty()
+                val singleSelectedId = selectedIds.singleOrNull()
+                val canDuplicateSelected = if (singleSelectedId != null) {
+                    val note = (viewModel.uiState.value as? NotesUiState.Success)
+                        ?.notes
+                        ?.find { it.id == singleSelectedId }
+                    note == null || note.title.isNotBlank() || note.content.isNotBlank()
+                } else {
+                    false
+                }
                 val searchItem = menu.findItem(R.id.action_search)
                 if (isSelectionMode && searchItem?.isActionViewExpanded == true) {
                     searchItem.collapseActionView()
                 }
                 searchItem?.isVisible = !isSelectionMode
                 menu.findItem(R.id.action_sync)?.isVisible = !isSelectionMode
+                menu.findItem(R.id.action_duplicate_selected)?.isVisible = canDuplicateSelected
                 menu.findItem(R.id.action_delete_selected)?.isVisible = isSelectionMode
                 menu.findItem(R.id.action_clear_selection)?.isVisible = isSelectionMode
             }
@@ -273,6 +295,10 @@ class NotesFragment : Fragment() {
                 return when (menuItem.itemId) {
                     R.id.action_sync -> {
                         viewModel.syncNotes()
+                        true
+                    }
+                    R.id.action_duplicate_selected -> {
+                        confirmDuplicateSelected()
                         true
                     }
                     R.id.action_delete_selected -> {
@@ -344,6 +370,30 @@ class NotesFragment : Fragment() {
                 }
             }
         }
+    }
+
+    private fun confirmDuplicateSelected() {
+        if (viewModel.selectedNoteIds.value.size != 1) return
+
+        if (settingsStorage.isConfirmDuplicateNote()) {
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.duplicate_note_title)
+                .setMessage(R.string.duplicate_note_message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.action_duplicate) { _, _ ->
+                    performDuplicateSelected()
+                }
+                .show()
+        } else {
+            performDuplicateSelected()
+        }
+    }
+
+    private fun performDuplicateSelected() {
+        viewModel.duplicateSelectedNote(
+            copySuffix = getString(R.string.duplicate_note_title_suffix),
+            fallbackTitle = getString(R.string.duplicate_note_untitled_title)
+        )
     }
 
     private fun confirmDeleteSelected() {

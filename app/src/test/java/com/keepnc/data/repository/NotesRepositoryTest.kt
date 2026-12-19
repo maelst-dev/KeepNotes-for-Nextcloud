@@ -249,6 +249,72 @@ class NotesRepositoryTest {
         )
     }
 
+    @Test
+    fun `buildDuplicateTitle appends suffix or falls back when blank`() {
+        assertEquals(
+            "Shopping (copy)",
+            NotesRepository.buildDuplicateTitle("  Shopping  ", "copy", "Note (copy)")
+        )
+        assertEquals(
+            "Note (copy)",
+            NotesRepository.buildDuplicateTitle("   ", "copy", "Note (copy)")
+        )
+        assertEquals(
+            "Заметка (копия)",
+            NotesRepository.buildDuplicateTitle("", "копия", "Заметка (копия)")
+        )
+    }
+
+    @Test
+    fun `duplicateNote copies content and category, resets favorite, and marks dirty`() = runTest(testDispatcher) {
+        fakeDao.notes[1L] = NoteEntity(
+            id = 1L,
+            serverId = 42L,
+            title = "Shopping",
+            content = "- [ ] Milk\n- [ ] Bread",
+            category = "Personal",
+            favorite = true,
+            etag = "etag-1",
+            modified = 100L,
+            syncStatus = SyncStatus.SYNCED
+        )
+
+        val duplicateId = repository.duplicateNote(1L, "copy", "Note (copy)")
+        assertTrue(duplicateId != null && duplicateId != 1L)
+
+        val copy = fakeDao.notes[duplicateId]!!
+        assertEquals("Shopping (copy)", copy.title)
+        assertEquals("- [ ] Milk\n- [ ] Bread", copy.content)
+        assertEquals("Personal", copy.category)
+        assertFalse(copy.favorite)
+        assertNull(copy.serverId)
+        assertNull(copy.etag)
+        assertEquals(SyncStatus.DIRTY, copy.syncStatus)
+
+        // Original remains unchanged
+        val original = fakeDao.notes[1L]!!
+        assertEquals("Shopping", original.title)
+        assertTrue(original.favorite)
+        assertEquals(42L, original.serverId)
+    }
+
+    @Test
+    fun `duplicateNote returns null for missing or completely blank notes`() = runTest(testDispatcher) {
+        assertNull(repository.duplicateNote(999L, "copy", "Note (copy)"))
+
+        fakeDao.notes[2L] = NoteEntity(
+            id = 2L,
+            serverId = 55L,
+            title = "   ",
+            content = "\n  ",
+            category = "Work",
+            favorite = false,
+            syncStatus = SyncStatus.SYNCED
+        )
+        assertNull(repository.duplicateNote(2L, "copy", "Note (copy)"))
+        assertEquals(1, fakeDao.notes.size)
+    }
+
     private class FakeTokenStorage(private val serverUrl: String?) : TokenStorage() {
         override fun getServerUrl(): String? = serverUrl
     }

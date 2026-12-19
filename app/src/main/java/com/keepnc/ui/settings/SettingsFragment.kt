@@ -59,6 +59,10 @@ class SettingsFragment : Fragment() {
             viewModel.setConfirmDeleteNote(!binding.switchConfirmDelete.isChecked)
         }
 
+        binding.rowConfirmDuplicate.setOnClickListener {
+            viewModel.setConfirmDuplicateNote(!binding.switchConfirmDuplicate.isChecked)
+        }
+
         binding.rowMoveCheckedToBottom.setOnClickListener {
             viewModel.setMoveCheckedToBottom(!binding.switchMoveCheckedToBottom.isChecked)
         }
@@ -215,6 +219,11 @@ class SettingsFragment : Fragment() {
                 launch {
                     viewModel.confirmDeleteNote.collect { isChecked ->
                         binding.switchConfirmDelete.isChecked = isChecked
+                    }
+                }
+                launch {
+                    viewModel.confirmDuplicateNote.collect { isChecked ->
+                        binding.switchConfirmDuplicate.isChecked = isChecked
                     }
                 }
                 launch {

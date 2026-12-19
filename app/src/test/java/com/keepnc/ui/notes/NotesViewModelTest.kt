@@ -10,10 +10,12 @@ import com.keepnc.data.remote.dto.NoteDto
 import com.keepnc.data.remote.dto.NotesSettingsDto
 import com.keepnc.data.remote.dto.NoteUpdateRequest
 import com.keepnc.data.repository.NotesRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -130,6 +132,80 @@ class NotesViewModelTest {
         assertEquals(NotesFilter.Favorites, viewModel.currentFilter.value)
     }
 
+    @Test
+    fun `duplicateSelectedNote duplicates single selected note, clears selection, and emits event`() = runTest {
+        fakeDao.notes[1L] = NoteEntity(
+            id = 1L,
+            serverId = 101L,
+            title = "Work Plan",
+            content = "Task 1",
+            category = "Work",
+            favorite = true,
+            syncStatus = SyncStatus.SYNCED
+        )
+        var duplicatedEvents = 0
+        val collectJob = launch {
+            viewModel.noteDuplicated.collect { duplicatedEvents++ }
+        }
+
+        // Complete initial sync first so duplicate's background sync can be gated
+        advanceUntilIdle()
+        fakeApi.createNoteGate = CompletableDeferred()
+
+        viewModel.toggleSelection(1L)
+        assertEquals(setOf(1L), viewModel.selectedNoteIds.value)
+
+        viewModel.duplicateSelectedNote("copy", "Note (copy)")
+        assertTrue(viewModel.selectedNoteIds.value.isEmpty())
+
+        testDispatcher.scheduler.runCurrent()
+
+        assertEquals(2, fakeDao.notes.size)
+        val copy = fakeDao.notes.values.first { it.id != 1L }
+        assertEquals("Work Plan (copy)", copy.title)
+        assertEquals("Task 1", copy.content)
+        assertEquals("Work", copy.category)
+        assertFalse(copy.favorite)
+        assertEquals(null, copy.serverId)
+        assertEquals(SyncStatus.DIRTY, copy.syncStatus)
+        assertEquals(1, duplicatedEvents)
+
+        fakeApi.createNoteGate?.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(1, fakeApi.createdRequests.size)
+        assertEquals("Work Plan (copy)", fakeApi.createdRequests.first().title)
+
+        collectJob.cancel()
+    }
+
+    @Test
+    fun `duplicateSelectedNote does nothing when zero or multiple notes are selected`() = runTest {
+        fakeDao.notes[1L] = NoteEntity(id = 1L, serverId = 101L, title = "N1", content = "C1", syncStatus = SyncStatus.SYNCED)
+        fakeDao.notes[2L] = NoteEntity(id = 2L, serverId = 102L, title = "N2", content = "C2", syncStatus = SyncStatus.SYNCED)
+
+        var duplicatedEvents = 0
+        val collectJob = launch {
+            viewModel.noteDuplicated.collect { duplicatedEvents++ }
+        }
+
+        // Zero selected
+        viewModel.duplicateSelectedNote("copy", "Note (copy)")
+        advanceUntilIdle()
+        assertEquals(2, fakeDao.notes.size)
+        assertEquals(0, duplicatedEvents)
+
+        // Multiple selected
+        viewModel.toggleSelection(1L)
+        viewModel.toggleSelection(2L)
+        viewModel.duplicateSelectedNote("copy", "Note (copy)")
+        advanceUntilIdle()
+        assertEquals(2, fakeDao.notes.size)
+        assertEquals(setOf(1L, 2L), viewModel.selectedNoteIds.value)
+        assertEquals(0, duplicatedEvents)
+
+        collectJob.cancel()
+    }
+
     private class FakeNoteDao : NoteDao {
         val notes = mutableMapOf<Long, NoteEntity>()
 
@@ -158,9 +234,16 @@ class NotesViewModelTest {
     }
 
     private class FakeNotesApi : NotesApi {
+        val createdRequests = mutableListOf<NoteCreateRequest>()
+        var createNoteGate: CompletableDeferred<Unit>? = null
+
         override suspend fun getNotes(): List<NoteDto> = emptyList()
         override suspend fun getNote(id: Long): NoteDto = NoteDto(id = id)
-        override suspend fun createNote(note: NoteCreateRequest): NoteDto = NoteDto(id = 999L)
+        override suspend fun createNote(note: NoteCreateRequest): NoteDto {
+            createdRequests.add(note)
+            createNoteGate?.await()
+            return NoteDto(id = 999L, title = note.title, content = note.content)
+        }
         override suspend fun updateNote(id: Long, note: NoteUpdateRequest): NoteDto = NoteDto(id = id)
         override suspend fun deleteNote(id: Long) {}
         override suspend fun getSettings(): NotesSettingsDto = NotesSettingsDto(notesPath = "Notes")
