@@ -1,0 +1,3 @@
+- Adicionada a duplicação de notas no menu do editor e na barra de seleção da lista quando uma única nota está selecionada (adiciona «(cópia)» e remove dos favoritos).
+- Adicionada a opção «Confirmação ao duplicar» em «Notas e editor» (ativada por padrão para evitar cópias acidentais).
+- Adicionado o ecrã «Agradecimentos» em «Definições → Sobre» com colaboradores da comunidade e ligações para o repositório e problemas.

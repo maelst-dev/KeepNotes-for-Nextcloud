@@ -1,0 +1,3 @@
+- Notizen duplizieren im Editor-Menü und in der Auswahlleiste der Notizliste bei einer ausgewählten Notiz hinzugefügt (hängt „(Kopie)“ an und setzt Favorit zurück).
+- Einstellung „Duplizieren bestätigen“ unter „Notizen & Editor“ hinzugefügt (standardmäßig aktiviert gegen versehentliche Kopien).
+- Bildschirm „Danksagungen“ unter „Einstellungen → Über“ mit Mitwirkenden aus der Community sowie Links zu Repository und Issues hinzugefügt.

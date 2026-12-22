@@ -1,0 +1,3 @@
+- Added note duplication in the editor menu and the notes list toolbar when a single note is selected (adds a "(copy)" suffix and resets favorite).
+- Added a "Duplicate confirmation" setting under Notes & Editor (enabled by default to prevent accidental copies).
+- Added an Acknowledgments screen under Settings → About thanking community contributors, with quick links to the repository and issues.
