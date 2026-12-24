@@ -1,6 +1,7 @@
 package com.keepnc.data.auth
 
 import com.google.gson.Gson
+import com.keepnc.data.remote.HttpStatusException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
@@ -207,6 +208,29 @@ class LoginFlowServiceTest {
             fail("Expected TimeoutException")
         } catch (e: TimeoutException) {
             // Expected
+        }
+    }
+
+    @Test
+    fun `initiateLoginFlow and pollForCredentials throw HttpStatusException on 403`() = runTest {
+        val interceptor = Interceptor { chain ->
+            jsonResponse(chain, 403, "")
+        }
+        val client = OkHttpClient.Builder().addInterceptor(interceptor).build()
+        val service = LoginFlowService(client, gson)
+
+        try {
+            service.initiateLoginFlow("https://cloud.example.com")
+            fail("Expected HttpStatusException")
+        } catch (e: HttpStatusException) {
+            assertEquals(403, e.code)
+        }
+
+        try {
+            service.pollForCredentials("https://cloud.example.com/poll", "test-token")
+            fail("Expected HttpStatusException")
+        } catch (e: HttpStatusException) {
+            assertEquals(403, e.code)
         }
     }
 }

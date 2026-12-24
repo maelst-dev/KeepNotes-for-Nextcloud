@@ -1,5 +1,6 @@
 package com.keepnc.ui.notes
 
+import com.keepnc.R
 import com.keepnc.data.auth.TokenStorage
 import com.keepnc.data.local.NoteDao
 import com.keepnc.data.local.NoteEntity
@@ -10,6 +11,9 @@ import com.keepnc.data.remote.dto.NoteDto
 import com.keepnc.data.remote.dto.NotesSettingsDto
 import com.keepnc.data.remote.dto.NoteUpdateRequest
 import com.keepnc.data.repository.NotesRepository
+import com.keepnc.data.tls.AccessDeniedReason
+import com.keepnc.data.tls.FakeClientCertDiagnostics
+import com.keepnc.ui.UiText
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,12 +25,17 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import retrofit2.HttpException
+import retrofit2.Response
+import javax.net.ssl.SSLHandshakeException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class NotesViewModelTest {
@@ -35,6 +44,7 @@ class NotesViewModelTest {
     private lateinit var fakeDao: FakeNoteDao
     private lateinit var fakeApi: FakeNotesApi
     private lateinit var repository: NotesRepository
+    private lateinit var fakeDiagnostics: FakeClientCertDiagnostics
     private lateinit var viewModel: NotesViewModel
 
     @Before
@@ -53,7 +63,8 @@ class NotesViewModelTest {
         repository = NotesRepository(fakeDao, fakeApi, dummyTokenStorage).apply {
             ioDispatcher = testDispatcher
         }
-        viewModel = NotesViewModel(repository)
+        fakeDiagnostics = FakeClientCertDiagnostics()
+        viewModel = NotesViewModel(repository, fakeDiagnostics)
     }
 
     @After
@@ -206,6 +217,36 @@ class NotesViewModelTest {
         collectJob.cancel()
     }
 
+    @Test
+    fun `syncNotes emits localized UiText on 403 and SSLException`() = runTest {
+        val errors = mutableListOf<UiText>()
+        val collectJob = launch {
+            viewModel.syncError.collect { errors.add(it) }
+        }
+        advanceUntilIdle() // finish initial sync
+
+        fakeDiagnostics.reason = AccessDeniedReason.NoCertificateSelected
+        fakeApi.getNotesException = HttpException(
+            Response.error<List<NoteDto>>(403, "".toResponseBody("text/plain".toMediaType()))
+        )
+        viewModel.syncNotes()
+        advanceUntilIdle()
+
+        fakeApi.getNotesException = SSLHandshakeException("untrusted")
+        viewModel.syncNotes()
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(
+                UiText.Resource(R.string.client_cert_error_none_app),
+                UiText.Resource(R.string.error_tls_failed, listOf("untrusted"))
+            ),
+            errors
+        )
+
+        collectJob.cancel()
+    }
+
     private class FakeNoteDao : NoteDao {
         val notes = mutableMapOf<Long, NoteEntity>()
 
@@ -236,8 +277,12 @@ class NotesViewModelTest {
     private class FakeNotesApi : NotesApi {
         val createdRequests = mutableListOf<NoteCreateRequest>()
         var createNoteGate: CompletableDeferred<Unit>? = null
+        var getNotesException: Exception? = null
 
-        override suspend fun getNotes(): List<NoteDto> = emptyList()
+        override suspend fun getNotes(): List<NoteDto> {
+            getNotesException?.let { throw it }
+            return emptyList()
+        }
         override suspend fun getNote(id: Long): NoteDto = NoteDto(id = id)
         override suspend fun createNote(note: NoteCreateRequest): NoteDto {
             createdRequests.add(note)

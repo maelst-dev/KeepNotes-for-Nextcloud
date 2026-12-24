@@ -20,6 +20,7 @@ open class SettingsStorage {
     private val context: Context?
     private val injectedPrefs: SharedPreferences?
     private var inMemoryNotesPath: String? = null
+    private var inMemoryClientCertAlias: String? = null
     private val hasBackingPrefs: Boolean
         get() = injectedPrefs != null || context != null
 
@@ -105,6 +106,12 @@ open class SettingsStorage {
     open val showShareInNextcloud: StateFlow<Boolean> by lazy {
         _showShareInNextcloud.asStateFlow()
     }
+
+    private val _clientCertAlias: MutableStateFlow<String?> by lazy {
+        MutableStateFlow(readClientCertAlias())
+    }
+    /** KeyChain alias of the TLS client certificate, or null when none is selected. */
+    open val clientCertAlias: StateFlow<String?> by lazy { _clientCertAlias.asStateFlow() }
 
     open fun isConfirmSaveOnExit(): Boolean =
         prefs.getBoolean(KEY_CONFIRM_SAVE_ON_EXIT, DEFAULT_CONFIRM_SAVE_ON_EXIT)
@@ -202,6 +209,32 @@ open class SettingsStorage {
         }
     }
 
+    /**
+     * KeyChain alias of the TLS client certificate (mTLS), or null when none is selected.
+     * Only the alias is stored here, never key material: the private key stays in the
+     * system KeyChain. Kept on logout so the selection survives a re-login.
+     */
+    open fun getClientCertAlias(): String? = readClientCertAlias()
+
+    open fun setClientCertAlias(alias: String?) {
+        val clean = alias?.trim()?.takeIf { it.isNotEmpty() }
+        if (hasBackingPrefs) {
+            prefs.edit().apply {
+                if (clean == null) remove(KEY_CLIENT_CERT_ALIAS) else putString(KEY_CLIENT_CERT_ALIAS, clean)
+            }.apply()
+        } else {
+            inMemoryClientCertAlias = clean
+        }
+        _clientCertAlias.value = clean
+    }
+
+    private fun readClientCertAlias(): String? =
+        if (hasBackingPrefs) {
+            prefs.getString(KEY_CLIENT_CERT_ALIAS, null)?.trim()?.takeIf { it.isNotEmpty() }
+        } else {
+            inMemoryClientCertAlias
+        }
+
     companion object {
         const val PREFS_NAME = "keepnc_user_settings"
         const val KEY_CONFIRM_SAVE_ON_EXIT = "confirm_save_on_exit"
@@ -215,6 +248,7 @@ open class SettingsStorage {
         const val KEY_STRIKETHROUGH_CHECKED_IN_MARKDOWN = "strikethrough_checked_in_markdown"
         const val KEY_SHOW_SHARE_IN_NEXTCLOUD = "show_share_in_nextcloud"
         const val KEY_NOTES_PATH = "server_notes_path"
+        const val KEY_CLIENT_CERT_ALIAS = "client_cert_alias"
         const val DEFAULT_CONFIRM_SAVE_ON_EXIT = true
         const val DEFAULT_CONFIRM_DELETE_NOTE = true
         const val DEFAULT_CONFIRM_DUPLICATE_NOTE = true

@@ -189,4 +189,21 @@
     <string name="acknowledgments_source_code_desc">View repository on GitHub</string>
     <string name="acknowledgments_open_profile_cd">Open %1$s on GitHub</string>
     <string name="acknowledgments_no_browser">No browser app found to open this link.</string>
+
+    <!-- TLS client certificate (mTLS) -->
+    <string name="login_advanced_show">Advanced options</string>
+    <string name="login_advanced_hide">Hide advanced options</string>
+    <string name="client_cert_title">Client certificate</string>
+    <string name="client_cert_login_hint">Only needed if your server requires a TLS client certificate (mTLS).</string>
+    <string name="client_cert_settings_none">None — only needed if your server requires one</string>
+    <string name="client_cert_choose">Choose</string>
+    <string name="client_cert_change">Change</string>
+    <string name="client_cert_remove">Remove</string>
+    <string name="client_cert_removed">Client certificate removed</string>
+    <string name="client_cert_dialog_message">Currently used: %1$s</string>
+    <string name="client_cert_error_none_login">The server denied access (HTTP 403). If it requires a client certificate, choose one under “Advanced options”.</string>
+    <string name="client_cert_error_none_app">The server denied access (HTTP 403). If it requires a client certificate, choose one in Settings.</string>
+    <string name="client_cert_error_unavailable">The client certificate “%1$s” is no longer available (deleted or access revoked). Please choose it again.</string>
+    <string name="client_cert_error_rejected">The server denied access although the client certificate “%1$s” was sent (HTTP 403). Check that the server accepts this certificate.</string>
+    <string name="error_tls_failed">Secure connection failed: %1$s. Check the server certificate and, if required, your client certificate.</string>
 </resources>

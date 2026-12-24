@@ -189,4 +189,21 @@
     <string name="acknowledgments_source_code_desc">Voir le dépôt sur GitHub</string>
     <string name="acknowledgments_open_profile_cd">Ouvrir %1$s sur GitHub</string>
     <string name="acknowledgments_no_browser">Aucune application de navigateur trouvée pour ouvrir ce lien.</string>
+
+    <!-- TLS client certificate (mTLS) -->
+    <string name="login_advanced_show">Options avancées</string>
+    <string name="login_advanced_hide">Masquer les options avancées</string>
+    <string name="client_cert_title">Certificat client</string>
+    <string name="client_cert_login_hint">Nécessaire uniquement si votre serveur exige un certificat client TLS (mTLS).</string>
+    <string name="client_cert_settings_none">Aucun – nécessaire uniquement si votre serveur l’exige</string>
+    <string name="client_cert_choose">Choisir</string>
+    <string name="client_cert_change">Changer</string>
+    <string name="client_cert_remove">Supprimer</string>
+    <string name="client_cert_removed">Certificat client supprimé</string>
+    <string name="client_cert_dialog_message">Actuellement utilisé : %1$s</string>
+    <string name="client_cert_error_none_login">Le serveur a refusé l’accès (HTTP 403). S’il exige un certificat client, choisissez-en un dans « Options avancées ».</string>
+    <string name="client_cert_error_none_app">Le serveur a refusé l’accès (HTTP 403). S’il exige un certificat client, choisissez-en un dans les Paramètres.</string>
+    <string name="client_cert_error_unavailable">Le certificat client « %1$s » n’est plus disponible (supprimé ou accès révoqué). Veuillez le choisir à nouveau.</string>
+    <string name="client_cert_error_rejected">Le serveur a refusé l’accès bien que le certificat client « %1$s » ait été envoyé (HTTP 403). Vérifiez que le serveur accepte ce certificat.</string>
+    <string name="error_tls_failed">Échec de la connexion sécurisée : %1$s. Vérifiez le certificat du serveur et, si nécessaire, votre certificat client.</string>
 </resources>

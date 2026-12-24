@@ -62,6 +62,15 @@ class MainActivity : AppCompatActivity() {
 
     private var isAppLocked = false
     private var isAuthenticatingBiometric = false
+    private var suppressNextAppLock = false
+
+    /**
+     * Suppresses locking on the next [onStop] caused by launching a trusted system picker
+     * (such as the Android KeyChain client certificate dialog) from inside the app.
+     */
+    fun suppressNextAppLock() {
+        suppressNextAppLock = true
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -269,8 +278,17 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        suppressNextAppLock = false
+    }
+
     override fun onStop() {
         super.onStop()
+        if (suppressNextAppLock) {
+            suppressNextAppLock = false
+            return
+        }
         if (!isChangingConfigurations && !isAuthenticatingBiometric &&
             tokenStorage.isLoggedIn() && settingsStorage.isAppLockEnabled()
         ) {

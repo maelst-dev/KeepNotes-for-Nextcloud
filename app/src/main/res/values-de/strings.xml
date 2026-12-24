@@ -189,4 +189,21 @@
     <string name="acknowledgments_source_code_desc">Repository auf GitHub ansehen</string>
     <string name="acknowledgments_open_profile_cd">%1$s auf GitHub öffnen</string>
     <string name="acknowledgments_no_browser">Keine Browser-App zum Öffnen dieses Links gefunden.</string>
+
+    <!-- TLS client certificate (mTLS) -->
+    <string name="login_advanced_show">Erweiterte Optionen</string>
+    <string name="login_advanced_hide">Erweiterte Optionen ausblenden</string>
+    <string name="client_cert_title">Client-Zertifikat</string>
+    <string name="client_cert_login_hint">Nur nötig, wenn dein Server ein TLS-Client-Zertifikat (mTLS) verlangt.</string>
+    <string name="client_cert_settings_none">Keins – nur nötig, wenn dein Server eines verlangt</string>
+    <string name="client_cert_choose">Auswählen</string>
+    <string name="client_cert_change">Ändern</string>
+    <string name="client_cert_remove">Entfernen</string>
+    <string name="client_cert_removed">Client-Zertifikat entfernt</string>
+    <string name="client_cert_dialog_message">Aktuell verwendet: %1$s</string>
+    <string name="client_cert_error_none_login">Der Server hat den Zugriff verweigert (HTTP 403). Falls er ein Client-Zertifikat verlangt, wähle eines unter „Erweiterte Optionen“.</string>
+    <string name="client_cert_error_none_app">Der Server hat den Zugriff verweigert (HTTP 403). Falls er ein Client-Zertifikat verlangt, wähle eines in den Einstellungen.</string>
+    <string name="client_cert_error_unavailable">Das Client-Zertifikat „%1$s“ ist nicht mehr verfügbar (gelöscht oder Zugriff entzogen). Bitte wähle es erneut aus.</string>
+    <string name="client_cert_error_rejected">Der Server hat den Zugriff verweigert, obwohl das Client-Zertifikat „%1$s“ gesendet wurde (HTTP 403). Prüfe, ob der Server dieses Zertifikat akzeptiert.</string>
+    <string name="error_tls_failed">Sichere Verbindung fehlgeschlagen: %1$s. Prüfe das Server-Zertifikat und, falls nötig, dein Client-Zertifikat.</string>
 </resources>

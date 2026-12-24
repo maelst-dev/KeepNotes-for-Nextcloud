@@ -189,4 +189,21 @@
     <string name="acknowledgments_source_code_desc">Открыть репозиторий на GitHub</string>
     <string name="acknowledgments_open_profile_cd">Открыть профиль %1$s на GitHub</string>
     <string name="acknowledgments_no_browser">Не найдено приложение браузера для открытия ссылки.</string>
+
+    <!-- TLS client certificate (mTLS) -->
+    <string name="login_advanced_show">Дополнительные параметры</string>
+    <string name="login_advanced_hide">Скрыть дополнительные параметры</string>
+    <string name="client_cert_title">Клиентский сертификат</string>
+    <string name="client_cert_login_hint">Нужен, только если ваш сервер требует клиентский TLS-сертификат (mTLS).</string>
+    <string name="client_cert_settings_none">Нет — нужен, только если сервер его требует</string>
+    <string name="client_cert_choose">Выбрать</string>
+    <string name="client_cert_change">Изменить</string>
+    <string name="client_cert_remove">Удалить</string>
+    <string name="client_cert_removed">Клиентский сертификат удалён</string>
+    <string name="client_cert_dialog_message">Используется: %1$s</string>
+    <string name="client_cert_error_none_login">Сервер отказал в доступе (HTTP 403). Если он требует клиентский сертификат, выберите его в разделе «Дополнительные параметры».</string>
+    <string name="client_cert_error_none_app">Сервер отказал в доступе (HTTP 403). Если он требует клиентский сертификат, выберите его в настройках.</string>
+    <string name="client_cert_error_unavailable">Клиентский сертификат «%1$s» больше недоступен (удалён или доступ отозван). Выберите его снова.</string>
+    <string name="client_cert_error_rejected">Сервер отказал в доступе, хотя клиентский сертификат «%1$s» был отправлен (HTTP 403). Проверьте, принимает ли сервер этот сертификат.</string>
+    <string name="error_tls_failed">Не удалось установить защищённое соединение: %1$s. Проверьте сертификат сервера и, при необходимости, ваш клиентский сертификат.</string>
 </resources>

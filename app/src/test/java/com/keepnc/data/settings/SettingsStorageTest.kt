@@ -208,6 +208,43 @@ class SettingsStorageTest {
         assertTrue(fakePrefs.getBoolean(SettingsStorage.KEY_CONFIRM_DUPLICATE_NOTE, false))
     }
 
+    @Test
+    fun `clientCertAlias persists, treats blank as null, and updates stateflow`() {
+        assertNull(storage.getClientCertAlias())
+        assertNull(storage.clientCertAlias.value)
+
+        storage.setClientCertAlias("  cf-cert  ")
+        assertEquals("cf-cert", storage.getClientCertAlias())
+        assertEquals("cf-cert", storage.clientCertAlias.value)
+        assertEquals("cf-cert", fakePrefs.getString(SettingsStorage.KEY_CLIENT_CERT_ALIAS, null))
+
+        storage.setClientCertAlias("   ")
+        assertNull(storage.getClientCertAlias())
+        assertNull(storage.clientCertAlias.value)
+        assertNull(fakePrefs.getString(SettingsStorage.KEY_CLIENT_CERT_ALIAS, null))
+
+        storage.setClientCertAlias("other-cert")
+        assertEquals("other-cert", storage.getClientCertAlias())
+        storage.setClientCertAlias(null)
+        assertNull(storage.getClientCertAlias())
+        assertNull(storage.clientCertAlias.value)
+    }
+
+    @Test
+    fun `clientCertAlias works in memory without backing SharedPreferences`() {
+        val inMemory = SettingsStorage()
+        assertNull(inMemory.getClientCertAlias())
+        assertNull(inMemory.clientCertAlias.value)
+
+        inMemory.setClientCertAlias("temp-alias")
+        assertEquals("temp-alias", inMemory.getClientCertAlias())
+        assertEquals("temp-alias", inMemory.clientCertAlias.value)
+
+        inMemory.setClientCertAlias(null)
+        assertNull(inMemory.getClientCertAlias())
+        assertNull(inMemory.clientCertAlias.value)
+    }
+
     private class FakeSharedPreferences : SharedPreferences {
         private val values = mutableMapOf<String, Any?>()
 

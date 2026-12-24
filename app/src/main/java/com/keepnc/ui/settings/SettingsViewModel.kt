@@ -7,6 +7,7 @@ import com.keepnc.data.settings.AppLanguage
 import com.keepnc.data.settings.AppTheme
 import com.keepnc.data.settings.FontSizePreset
 import com.keepnc.data.settings.SettingsStorage
+import com.keepnc.data.tls.ClientCertManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
@@ -19,7 +20,8 @@ import javax.inject.Inject
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settingsStorage: SettingsStorage,
-    private val tokenStorage: TokenStorage
+    private val tokenStorage: TokenStorage,
+    private val clientCertManager: ClientCertManager
 ) : ViewModel() {
 
     val confirmSaveOnExit: StateFlow<Boolean> = settingsStorage.confirmSaveOnExit
@@ -33,6 +35,7 @@ class SettingsViewModel @Inject constructor(
     val editorFontSize: StateFlow<FontSizePreset> = settingsStorage.editorFontSize
     val cardFontSize: StateFlow<FontSizePreset> = settingsStorage.cardFontSize
     val appLockEnabled: StateFlow<Boolean> = settingsStorage.appLockEnabled
+    val clientCertAlias: StateFlow<String?> = clientCertManager.selectedAlias
 
     val serverUrl: String?
         get() = tokenStorage.getServerUrl()
@@ -79,6 +82,11 @@ class SettingsViewModel @Inject constructor(
 
     fun setAppLockEnabled(enabled: Boolean) {
         settingsStorage.setAppLockEnabled(enabled)
+    }
+
+    /** Selects a client certificate alias, or removes the selection with null. Effective immediately. */
+    fun setClientCertAlias(alias: String?) {
+        clientCertManager.setSelectedAliasAsync(alias)
     }
 
     val currentLanguage: AppLanguage
