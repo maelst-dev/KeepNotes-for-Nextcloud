@@ -200,6 +200,11 @@
     <string name="client_cert_change">Изменить</string>
     <string name="client_cert_remove">Удалить</string>
     <string name="client_cert_removed">Клиентский сертификат удалён</string>
+    <string name="client_cert_selected">Выбран клиентский сертификат: %1$s</string>
+    <string name="client_cert_setup_dialog_message">Нужен, только если ваш сервер требует клиентский TLS-сертификат (mTLS). Перед выбором здесь установите сертификат (.p12/.pfx) в настройках Android как сертификат пользователя VPN и приложений.</string>
+    <string name="client_cert_none_installed_title">Клиентские сертификаты не найдены</string>
+    <string name="client_cert_none_installed_message">Android не нашёл установленных сертификатов пользователя для VPN и приложений.\n\nЕсли ваш сервер требует mTLS, сначала установите файл .p12/.pfx в настройках безопасности Android, а затем вернитесь и выберите его.</string>
+    <string name="client_cert_open_android_settings">Настройки Android</string>
     <string name="client_cert_dialog_message">Используется: %1$s</string>
     <string name="client_cert_error_none_login">Сервер отказал в доступе (HTTP 403). Если он требует клиентский сертификат, выберите его в разделе «Дополнительные параметры».</string>
     <string name="client_cert_error_none_app">Сервер отказал в доступе (HTTP 403). Если он требует клиентский сертификат, выберите его в настройках.</string>

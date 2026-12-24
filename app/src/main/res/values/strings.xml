@@ -200,6 +200,11 @@
     <string name="client_cert_change">Change</string>
     <string name="client_cert_remove">Remove</string>
     <string name="client_cert_removed">Client certificate removed</string>
+    <string name="client_cert_selected">Client certificate selected: %1$s</string>
+    <string name="client_cert_setup_dialog_message">Only needed if your server requires a TLS client certificate (mTLS). Before choosing one here, install your .p12/.pfx certificate in Android Settings as a VPN &amp; app user certificate.</string>
+    <string name="client_cert_none_installed_title">No client certificates found</string>
+    <string name="client_cert_none_installed_message">Android did not find any installed VPN &amp; app user certificates to choose from.\n\nIf your server requires mTLS, install your .p12/.pfx certificate in Android Security settings first, then come back and select it.</string>
+    <string name="client_cert_open_android_settings">Android settings</string>
     <string name="client_cert_dialog_message">Currently used: %1$s</string>
     <string name="client_cert_error_none_login">The server denied access (HTTP 403). If it requires a client certificate, choose one under “Advanced options”.</string>
     <string name="client_cert_error_none_app">The server denied access (HTTP 403). If it requires a client certificate, choose one in Settings.</string>

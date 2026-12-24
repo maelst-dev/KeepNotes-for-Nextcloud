@@ -104,9 +104,23 @@ class LoginActivity : AppCompatActivity() {
             ClientCertPicker.pick(
                 activity = this,
                 serverUrl = binding.etServerUrl.text?.toString(),
-                currentAlias = clientCertManager.getSelectedAlias()
+                currentAlias = clientCertManager.getSelectedAlias(),
+                onNotChosen = { wasImmediate ->
+                    if (wasImmediate) {
+                        ClientCertPicker.showNoCertificatesDialog(this)
+                    }
+                }
             ) { alias ->
                 clientCertManager.setSelectedAliasAsync(alias)
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        Snackbar.make(
+                            binding.root,
+                            getString(R.string.client_cert_selected, alias),
+                            Snackbar.LENGTH_SHORT
+                        ).show()
+                    }
+                }
             }
         }
 

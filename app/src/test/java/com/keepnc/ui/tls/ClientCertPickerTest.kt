@@ -1,7 +1,9 @@
 package com.keepnc.ui.tls
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ClientCertPickerTest {
@@ -37,5 +39,15 @@ class ClientCertPickerTest {
         assertNull(ClientCertPicker.normalizePickerUrl("   "))
         assertNull(ClientCertPicker.normalizePickerUrl("http://cloud.example.com"))
         assertNull(ClientCertPicker.normalizePickerUrl("ftp://cloud.example.com"))
+    }
+
+    @Test
+    fun `isImmediateDismissal detects rapid silent closure`() {
+        assertTrue(ClientCertPicker.isImmediateDismissal(0L))
+        assertTrue(ClientCertPicker.isImmediateDismissal(180L))
+        assertTrue(ClientCertPicker.isImmediateDismissal(ClientCertPicker.AUTO_DISMISS_THRESHOLD_MS - 1L))
+        assertFalse(ClientCertPicker.isImmediateDismissal(ClientCertPicker.AUTO_DISMISS_THRESHOLD_MS))
+        assertFalse(ClientCertPicker.isImmediateDismissal(3_000L))
+        assertFalse(ClientCertPicker.isImmediateDismissal(-1L))
     }
 }

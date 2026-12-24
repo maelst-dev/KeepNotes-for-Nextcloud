@@ -150,13 +150,22 @@ class SettingsFragment : Fragment() {
     }
 
     /**
-     * Without a certificate: open the system picker directly.
+     * Without a certificate: explain what mTLS is and offer to choose one or open Android settings.
      * With one: offer to change or remove it.
      */
     private fun onClientCertClicked() {
         val current = viewModel.clientCertAlias.value
         if (current == null) {
-            pickClientCert(null)
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.client_cert_title)
+                .setMessage(R.string.client_cert_setup_dialog_message)
+                .setPositiveButton(R.string.client_cert_choose) { _, _ -> pickClientCert(null) }
+                .setNeutralButton(R.string.client_cert_open_android_settings) { _, _ ->
+                    (activity as? MainActivity)?.suppressNextAppLock()
+                    ClientCertPicker.openSecuritySettings(requireActivity())
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
             return
         }
         MaterialAlertDialogBuilder(requireContext())
@@ -177,9 +186,26 @@ class SettingsFragment : Fragment() {
         ClientCertPicker.pick(
             activity = requireActivity(),
             serverUrl = viewModel.serverUrl,
-            currentAlias = currentAlias
+            currentAlias = currentAlias,
+            onNotChosen = { wasImmediate ->
+                if (wasImmediate && isAdded) {
+                    ClientCertPicker.showNoCertificatesDialog(requireActivity()) {
+                        (activity as? MainActivity)?.suppressNextAppLock()
+                    }
+                }
+            }
         ) { alias ->
             viewModel.setClientCertAlias(alias)
+            activity?.runOnUiThread {
+                val root = _binding?.root ?: return@runOnUiThread
+                if (isAdded) {
+                    Snackbar.make(
+                        root,
+                        getString(R.string.client_cert_selected, alias),
+                        Snackbar.LENGTH_SHORT
+                    ).show()
+                }
+            }
         }
     }
 
