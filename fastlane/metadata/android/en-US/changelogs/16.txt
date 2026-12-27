@@ -1,0 +1,3 @@
+- Added optional TLS client certificate (mTLS) support via Android KeyChain under Login → Advanced options and Settings → Security (compatible with Cloudflare and reverse proxies).
+- Changes take effect immediately without restarting, while preserving user-installed CA certificates and App Lock state.
+- Added clear hints for HTTP 403, TLS, and missing certificate cases, plus a scrollable login screen; stopped useless sync retries on 401/403.

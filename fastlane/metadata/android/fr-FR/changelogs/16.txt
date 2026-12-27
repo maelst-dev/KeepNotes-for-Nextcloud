@@ -1,0 +1,3 @@
+- Prise en charge optionnelle des certificats client TLS (mTLS) via Android KeyChain dans Connexion → Options avancées et Paramètres → Sécurité (compatible Cloudflare et reverse proxies).
+- Les changements s’appliquent immédiatement sans redémarrer, tout en préservant les CA utilisateur et App Lock.
+- Messages clairs pour HTTP 403, les erreurs TLS et l’absence de certificat, écran de connexion défilable et arrêt des essais inutiles sur 401/403.

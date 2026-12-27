@@ -1,0 +1,3 @@
+- Soporte opcional para certificados de cliente TLS (mTLS) mediante Android KeyChain en Inicio de sesión → Opciones avanzadas y Ajustes → Seguridad (compatible con Cloudflare y proxies inversos).
+- Los cambios se aplican al instante sin reiniciar, manteniendo los certificados CA de usuario y App Lock.
+- Avisos claros para HTTP 403, errores TLS y falta de certificado, pantalla de acceso desplazable y sin reintentos inútiles ante 401/403.

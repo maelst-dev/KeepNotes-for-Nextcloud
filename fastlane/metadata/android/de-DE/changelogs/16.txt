@@ -1,0 +1,3 @@
+- Optionale Unterstützung für TLS-Client-Zertifikate (mTLS) über den Android KeyChain unter Anmeldung → Erweiterte Optionen und Einstellungen → Sicherheit (kompatibel mit Cloudflare und Reverse Proxys).
+- Änderungen wirken sofort ohne Neustart; benutzerdefinierte CA-Zertifikate und App Lock bleiben erhalten.
+- Klare Hinweise bei HTTP 403, TLS-Fehlern und fehlendem Zertifikat sowie scrollbarer Anmeldebildschirm; unnötige Wiederholungen bei 401/403 gestoppt.
